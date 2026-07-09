@@ -1,0 +1,43 @@
+<template>
+  <div>
+    <h1>Admin Login</h1>
+    <form @submit.prevent="handleLogin">
+      <div>
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" v-model="form.username" required />
+      </div>
+      <div>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" v-model="form.password" required />
+      </div>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+</template>
+
+<script>
+import axios from 'axios'
+export default {
+  name: 'AdminLogin',
+  data() {
+    return {
+      form: {
+        username: '',
+        password: '',
+      },
+    }
+  },
+  methods: {
+    async handleLogin() {
+      try {
+        const response = await axios.post('http://localhost:5000/api/admin/login', this.form) //this form will get the data 
+        console.log('Admin Login response:', response.data)   //console we can show the data here 
+        localStorage.setItem('admin_token', response.data.data.access_token)   //imp token will be used in checking dashboard side and other 
+        this.$emit('logged-in')                         //so we will keep it in local storage or session storage     . set item and then  name will be admin_token  
+      } catch (error) {                                   // then set it to access_token
+        console.error('Admin Login error:', error)
+      }
+    },
+  },
+}
+</script>

@@ -1,0 +1,42 @@
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
+
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(40), unique=True, nullable=False)
+    email = db.Column(db.String(80), unique=True, nullable=False)
+    password = db.Column(db.String(200), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default='student')    # admin, company, student
+    status = db.Column(db.String(20), default='Approved')     # Pending, Approved, Rejected (used only for companies)
+    department = db.Column(db.String(100))
+    resume = db.Column(db.String(255))
+    applications = db.relationship('Application', backref='user', lazy=True)
+
+class Company(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    company_name = db.Column(db.String(100), nullable=False)
+    city = db.Column(db.String(100), nullable=False)
+    location = db.Column(db.String(200), nullable=False)
+    website = db.Column(db.String(200))
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    drives = db.relationship('Drive', backref='company', lazy=True)
+
+
+class Drive(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    company_id = db.Column(db.Integer, db.ForeignKey('company.id'), nullable=False)
+    job_title = db.Column(db.String(100), nullable=False)
+    job_description = db.Column(db.String(500), nullable=False)
+    package = db.Column(db.Float, nullable=False)
+    location = db.Column(db.String(100), nullable=False)
+    status = db.Column(db.String(20), default='Open', nullable=False)
+    applications = db.relationship('Application', backref='drive', lazy=True)
+
+
+class Application(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    drive_id = db.Column(db.Integer, db.ForeignKey('drive.id'), nullable=False)
+    applied_date = db.Column(db.DateTime, nullable=False)
+    status = db.Column(db.String(20),default='Applied',nullable=False)   # Applied, Shortlisted, Rejected, Selected

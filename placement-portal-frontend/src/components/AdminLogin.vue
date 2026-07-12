@@ -3,8 +3,8 @@
     <h1>Admin Login</h1>
     <form @submit.prevent="handleLogin">
       <div>
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" v-model="form.username" required />
+        <label for="email">email:</label>
+        <input type="text" id="email" name="email" v-model="form.email" required />
       </div>
       <div>
         <label for="password">Password:</label>
@@ -22,7 +22,7 @@ export default {
   data() {
     return {
       form: {
-        username: '',
+        email: '',
         password: '',
       },
     }

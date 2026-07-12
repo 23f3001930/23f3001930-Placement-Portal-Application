@@ -1,6 +1,6 @@
 <template>
 <div>
-    <h1>User Registration</h1>
+    <h1>Student Registration</h1>
     <form @submit.prevent="handleRegister" >
         <div>
             <label for="username">Username:</label>
@@ -17,7 +17,9 @@
         <button type="submit">Register</button>
 
     </form>
-    <a href="#" @click.prevent="$emit('login-here')">Already have an account? Login</a>  <!--this $emit will call someone-->
+    <a href="#" @click.prevent="$emit('login-here')">
+        Already have an account? Login
+    </a>  <!--this $emit will call someone-->
 </div>
 
 </template>
@@ -26,7 +28,7 @@
 import axios from 'axios'
 
 export default {
-    name: 'UserRegister',
+    name: 'StudentRegister',
     emits:['registered'],
     data() {
         return {

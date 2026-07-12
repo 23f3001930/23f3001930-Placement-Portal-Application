@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 db = SQLAlchemy()
 
 class User(db.Model):
@@ -9,17 +10,18 @@ class User(db.Model):
     role = db.Column(db.String(20), nullable=False, default='student')    # admin, company, student
     status = db.Column(db.String(20), default='Approved')     # Pending, Approved, Rejected (used only for companies)
     department = db.Column(db.String(100))
+    cgpa = db.Column(db.Float)
+    year = db.Column(db.Integer)
     resume = db.Column(db.String(255))
+    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
     applications = db.relationship('Application', backref='user', lazy=True)
 
 class Company(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    company_name = db.Column(db.String(100), nullable=False)
-    city = db.Column(db.String(100), nullable=False)
-    location = db.Column(db.String(200), nullable=False)
+    username = db.Column(db.String(100), nullable=False)
+    hr_contact = db.Column(db.String(100), nullable=False)
     website = db.Column(db.String(200))
-    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
     drives = db.relationship('Drive', backref='company', lazy=True)
 
 
@@ -30,7 +32,8 @@ class Drive(db.Model):
     job_description = db.Column(db.String(500), nullable=False)
     package = db.Column(db.Float, nullable=False)
     location = db.Column(db.String(100), nullable=False)
-    status = db.Column(db.String(20), default='Open', nullable=False)
+    status = db.Column(db.String(20), default='Pending', nullable=False)
+    #Pending, Complete
     applications = db.relationship('Application', backref='drive', lazy=True)
 
 

@@ -42,7 +42,7 @@ export default{
   components:{
     CompanyDrives,
     CompanyCreateDrive
-  },
+  },   
 
   data(){
     return{

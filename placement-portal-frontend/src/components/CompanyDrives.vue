@@ -21,14 +21,14 @@
             <td>{{ drive.status }}</td>
 
             <td>
-                <button @click="updatedDrive(drive)">
-                    Update
-                </button>
-
-                <button @click="completeDrive(drive.id)">
-                    Mark Complete
-                </button>
+              <div class="d-flex gap-1 flex-nowrap">
+                <button @click="updateDrive(drive.id)">Update</button>
+                <button @click="completeDrive(drive.id)">Mark Complete</button>
+                <button @click="reviewApplications(drive.id)">Review Applications</button>
+              </div>
             </td>
+            
+
         </tr>
     </table>
 
@@ -83,7 +83,11 @@
         <td>{{ drive.status }}</td>
       </tr>
     </table>
+    <br>
 
+    <button @click="goBack">
+      Go Back
+    </button>
   </div>
 </template>
 
@@ -119,6 +123,9 @@ export default {
     updatedDrive(drive) {
       this.selectedDrive = { ...drive }
     },
+    reviewApplications(id) {
+      this.$router.push(`/company/drive/${id}/applications`)
+    },
     async saveDrive() {
         const token = localStorage.getItem('token')
 
@@ -151,7 +158,9 @@ export default {
       this.fetchDrives()
     },
   },
-
+  goBack() {
+    this.$router.push('/company')
+  },
   mounted() {
     this.fetchDrives()
   },

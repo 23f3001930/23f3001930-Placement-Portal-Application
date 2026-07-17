@@ -1,0 +1,166 @@
+<template>
+  <div>
+
+    <div v-if="!selectedDrive">
+
+      <div>
+        <h3>{{ company.username }}</h3>
+        <p>HR Contact: {{ company.hr_contact }}</p>
+        <p>Website: {{ company.website }}</p>
+      </div>
+
+      <h3>Current Drives</h3>
+
+      <table border="1">
+        <tr>
+          <th>ID</th>
+          <th>Job Title</th>
+          <th>Package</th>
+          <th>Location</th>
+          <th>Action</th>
+        </tr>
+
+        <tr v-for="drive in drives" :key="drive.id">
+          <td>{{ drive.id }}</td>
+          <td>{{ drive.job_title }}</td>
+          <td>{{ drive.package }}</td>
+          <td>{{ drive.location }}</td>
+
+          <td>
+            <button @click="viewDrive(drive)">
+              Details
+            </button>
+          </td>
+        </tr>
+      </table>
+      <br>
+
+      <button @click="goToDashboard">
+        Go Back
+      </button>
+    </div>
+
+    <div v-if="selectedDrive">
+
+      <h2>Drive Details</h2>
+
+      <p>Job Title</p>
+      <p>{{ selectedDrive.job_title }}</p>
+
+      <p>Job Description</p>
+      <p>{{ selectedDrive.job_description }}</p>
+
+      <p>Salary: {{ selectedDrive.package }}</p>
+
+      <p>Location: {{ selectedDrive.location }}</p>
+
+      <button @click="applyDrive(selectedDrive.id)">
+        Apply
+      </button>
+      <br>
+      <div>
+        <input type="file" accept=".pdf" @change="selectResume">
+        <button @click="uploadResume">
+          Upload Resume
+        </button>
+      </div>
+      <button @click="goBack">
+        Go Back
+      </button>
+
+    </div>
+
+  </div>
+</template>
+
+<script>
+import axios from 'axios'
+
+export default {
+  name: 'StudentDrive',
+
+  data() {
+    return {
+      company: {},
+      drives: [],
+      selectedDrive: null,
+      resume: null,
+    }
+  },
+
+  methods: {
+    async fetchCompanyDetails() {
+      const token = localStorage.getItem('token')
+      const company_id = this.$route.params.id
+
+      const res = await axios.get(
+        `http://localhost:5000/api/student/viewdrive/${company_id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.drives = res.data
+    },
+
+    viewDrive(drive) {
+      this.selectedDrive = drive
+    },
+    async applyDrive(id) {
+      try {
+        const token = localStorage.getItem('token')
+
+        await axios.post(`http://localhost:5000/api/student/apply/${id}`,
+          {},
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        )
+
+        alert('Successfully applied to the drive')
+        this.selectedDrive = null   //go back to parent 
+
+      } catch (error) {
+          console.error('Error applying to drive:', error)
+          alert(error.response.data.message)
+      }
+    },
+    selectResume(event) {
+      this.resume = event.target.files[0]
+    },
+    async uploadResume() {
+      const token = localStorage.getItem('token')
+
+      const formData = new FormData()
+      formData.append('resume', this.resume)
+
+      await axios.post(
+        'http://localhost:5000/api/student/resume',
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      alert('Resume uploaded successfully')
+    },
+
+    goBack() {
+      this.selectedDrive = null
+    },
+
+    goToDashboard() {
+    this.$router.push('/student')
+    },
+  },
+  mounted() {
+    this.fetchCompanyDetails()
+  },
+}
+</script>

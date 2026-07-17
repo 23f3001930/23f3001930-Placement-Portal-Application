@@ -35,7 +35,7 @@ export default {
   methods: {
     handleRegistration() {
       this.showRegister = false;
-      this.isLoggedIn = true;
+      this.isLoggedIn = false;
     },
     handlelogin() {
       this.isLoggedIn = true;

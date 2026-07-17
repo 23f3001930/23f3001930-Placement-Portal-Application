@@ -6,7 +6,7 @@
   </div>
 
 <div v-else>
-    <StudentDashboard  />
+  <StudentDashboard />
 </div>
 
 
@@ -15,16 +15,17 @@
 </template>
 
 <script>
-import StudentDashboard from '@/components/StudentDashboard.vue';
+import StudentDashboard from '../components/StudentDashboard.vue';
 import StudentLogin from '../components/StudentLogin.vue'
 import StudentRegister from '../components/StudentRegister.vue'
-
+import StudentDrive from '../components/StudentDrive.vue'
 export default {
   name: 'StudentView',
   components: {
     StudentLogin,
     StudentDashboard,
-    StudentRegister
+    StudentRegister,
+    StudentDrive
   },
   data () {
     return {
@@ -35,7 +36,7 @@ export default {
   methods: {
     handleRegistration() {
       this.showRegister = false;
-      this.isLoggedIn = true;
+      this.isLoggedIn = false;
     },
     handlelogin() {
       this.isLoggedIn = true;

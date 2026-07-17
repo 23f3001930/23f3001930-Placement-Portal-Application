@@ -4,6 +4,8 @@ from models import db, User, Company, Drive, Application
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity, get_jwt
 from flask_caching import Cache
+from datetime import datetime
+import os
 app = Flask(__name__)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement.db'
@@ -34,8 +36,11 @@ def register():
         email=data['email'],
         password=generate_password_hash(data['password']),
         role='student',
-        status='Approved'
-    )
+        status='Approved',
+        department=data['department'],
+        cgpa=data['cgpa'],
+        year=data['year']
+        )
     db.session.add(user)
     db.session.commit()
     return jsonify({'message': 'User registered successfully'}), 200
@@ -233,6 +238,142 @@ def complete_drive(drive_id):
 
     return jsonify({'message': 'Drive completed successfully'}), 200
 
+
+@app.route('/api/drive/<int:drive_id>/applications', methods=['GET'])
+@jwt_required()
+def drive_applications(drive_id):
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+    applications = Application.query.filter_by(drive_id=drive_id).all()
+    data = []
+    for application in applications:
+        application_data = {
+            'id': application.id,
+            'student_name': application.user.username,
+            'student_email': application.user.email,
+            'department': application.user.department,
+            'cgpa': application.user.cgpa,
+            'year': application.user.year,
+            'resume': application.user.resume,
+            'status': application.status
+        }
+        data.append(application_data)
+    return jsonify(data), 200
+
+@app.route('/api/company/application/<int:application_id>/status', methods=['PUT'])
+@jwt_required()
+def update_application_status(application_id):
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+
+    data = request.get_json()
+
+    application = Application.query.get(application_id)
+
+    if not application:
+        return jsonify({'message': 'Application not found'}), 404
+
+    application.status = data['status']
+
+    db.session.commit()
+
+    return jsonify({
+        'message': 'Application status updated successfully'
+    }), 200
+
+@app.route('/api/student/companies', methods=['GET'])
+@jwt_required()
+def student_companies():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    users = User.query.filter_by(
+        role='company',
+        status='Approved',
+        is_deleted=False
+    ).all()
+    data = []
+    for user in users:
+        company = Company.query.filter_by(user_id=user.id).first()
+        if company:
+            company_data = {
+                'id': company.id,
+                'username': company.username
+            }
+
+            data.append(company_data)
+    return jsonify(data), 200
+
+
+
+@app.route('/api/student/applications', methods=['GET'])
+@jwt_required()
+def student_applications():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    applications = Application.query.filter_by(user_id=user_id).all()
+    data = []
+    for application in applications:
+        application_data = {
+            'id': application.id,
+            'job_title': application.drive.job_title,
+            'company_name': application.drive.company.username,
+            'applied_date': application.applied_date,
+            'status': application.status
+        }
+        data.append(application_data)
+    return jsonify(data), 200
+
+@app.route('/api/student/viewdrive/<int:company_id>', methods=['GET'])
+@jwt_required()
+def student_viewdrive(company_id):
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    drives = Drive.query.filter_by(company_id=company_id,status='Pending').all()
+    data = []
+    for drive in drives:
+        drive_data = {
+            'id': drive.id,
+            'job_title': drive.job_title,
+            'job_description': drive.job_description,
+            'package': drive.package,
+            'location': drive.location,
+            'status': drive.status
+        }
+        data.append(drive_data)
+    return jsonify(data), 200
+
+@app.route('/api/student/apply/<int:drive_id>', methods=['POST'])
+@jwt_required()
+def student_apply(drive_id):
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    application = Application.query.filter_by(user_id=user_id,drive_id=drive_id).first()
+    if application:
+        return jsonify({'message': 'Already applied'}), 400
+    application = Application(
+        user_id=user_id,
+        drive_id=drive_id,
+        applied_date=datetime.now(),
+        status='Applied')
+    db.session.add(application)
+    db.session.commit()
+    return jsonify({'message': 'Successfully applied to the drive'}), 201
+
+@app.route('/api/student/resume', methods=['POST'])
+@jwt_required()
+def upload_resume():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    resume = request.files['resume']
+    filename = resume.filename
+    resume.save(os.path.join('static/resumes', filename))
+    user.resume = filename
+    db.session.commit()
+    return jsonify({'message': 'Resume uploaded successfully'}), 200
 @app.route('/api/get-data', methods=['GET'])
 @jwt_required()
 def get_data():

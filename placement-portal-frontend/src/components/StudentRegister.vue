@@ -14,6 +14,20 @@
             <label for="password">Password:</label>
             <input type="password" id="password" name="password" v-model="form.password" required>
         </div>
+        <div>
+            <label for="department">Department:</label>
+            <input type="text" id="department" name="department" v-model="form.department" required>
+        </div>
+
+        <div>
+            <label for="cgpa">CGPA:</label>
+            <input type="number" step="0.01" id="cgpa" name="cgpa" v-model.number="form.cgpa" required>
+        </div>
+
+        <div>
+            <label for="year">Year:</label>
+            <input type="number" id="year" name="year" v-model.number="form.year" required>
+        </div>
         <button type="submit">Register</button>
 
     </form>
@@ -35,7 +49,10 @@ export default {
             form : {
                 username: '',
                 email: '',
-                password: ''
+                password: '',
+                department: '',
+                cgpa: 0,
+                year: 0
             }
         }
     },

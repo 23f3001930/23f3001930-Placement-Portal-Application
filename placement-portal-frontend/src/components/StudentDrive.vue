@@ -12,26 +12,29 @@
       <h3>Current Drives</h3>
 
       <table border="1">
-        <tr>
-          <th>ID</th>
-          <th>Job Title</th>
-          <th>Package</th>
-          <th>Location</th>
-          <th>Action</th>
-        </tr>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Job Title</th>
+            <th>Package</th>
+            <th>Location</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="drive in drives" :key="drive.id">
+            <td>{{ drive.id }}</td>
+            <td>{{ drive.job_title }}</td>
+            <td>{{ drive.package }}</td>
+            <td>{{ drive.location }}</td>
 
-        <tr v-for="drive in drives" :key="drive.id">
-          <td>{{ drive.id }}</td>
-          <td>{{ drive.job_title }}</td>
-          <td>{{ drive.package }}</td>
-          <td>{{ drive.location }}</td>
-
-          <td>
-            <button @click="viewDrive(drive)">
-              Details
-            </button>
-          </td>
-        </tr>
+            <td>
+              <button @click="viewDrive(drive)">
+                Details
+              </button>
+            </td>
+          </tr>
+        </tbody>
       </table>
       <br>
 
@@ -125,8 +128,8 @@ export default {
         this.selectedDrive = null   //go back to parent 
 
       } catch (error) {
-          console.error('Error applying to drive:', error)
-          alert(error.response.data.message)
+        console.error('Error applying to drive:', error)
+        alert(error.response.data.message)
       }
     },
     selectResume(event) {
@@ -156,7 +159,7 @@ export default {
     },
 
     goToDashboard() {
-    this.$router.push('/student')
+      this.$router.push('/student')
     },
   },
   mounted() {

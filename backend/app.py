@@ -15,7 +15,7 @@ app.config['CACHE_TYPE'] = 'RedisCache'
 app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/0'  #we have to tell the host where it runs 
 
 CORS(app)
-
+#@cache.memoize(timeout=60) to add to a less freqly route
 db.init_app(app)
 
 jwt = JWTManager(app)
@@ -48,15 +48,34 @@ def register():
 @app.route('/api/login', methods=['POST'])
 def login():
     data = request.get_json()
+
     user = User.query.filter_by(email=data['email']).first()
-    
-    if user and check_password_hash(user.password, data['password']):
-        access_token = create_access_token(identity=user.id, additional_claims={'role': user.role})  #flask_jwt_extended   for user id it will create some token 
-        return jsonify({'message': 'Login successful', 'data': {'username': user.username, 'email': user.email, 'role': user.role, 'access_token': access_token}}), 200
-    else:
+
+    if not user or not check_password_hash(user.password, data['password']):
         return jsonify({'message': 'Invalid email or password'}), 401
 
-@app.route('/api/company/register', methods=['POST'])
+    if user.role != 'student':
+        return jsonify({'message': 'Invalid student account'}), 401
+
+    if user.blacklist:
+        return jsonify({'message': 'Student has been blacklisted'}), 401
+
+    access_token = create_access_token(
+        identity=user.id,
+        additional_claims={'role': user.role}
+    )
+
+    return jsonify({
+        'message': 'Login successful',
+        'data': {
+            'username': user.username,
+            'email': user.email,
+            'role': user.role,
+            'access_token': access_token
+        }
+    }), 200
+
+@app.route('/api/company/register', methods=['POST'])   #companyreg
 def company_register():
     data = request.get_json()
     if User.query.filter_by(email=data['email']).first():
@@ -85,7 +104,7 @@ def company_register():
 
     return jsonify({'message': 'Company registered successfully'}), 201
 
-@app.route('/api/company/login', methods=['POST'])
+@app.route('/api/company/login', methods=['POST'])  #companylogin
 def company_login():
     data = request.get_json()
     user = User.query.filter_by(email=data['email']).first()
@@ -94,40 +113,53 @@ def company_login():
 
     if user.role != 'company':
         return jsonify({'message': 'Invalid company account'}), 401
-
+    if user.blacklist:
+        return jsonify({'message': 'Company has been blacklisted'}), 401
     if user.status != 'Approved':
         return jsonify({'message': 'Admin has not approved your account yet!'}), 401
     if user and check_password_hash(user.password, data['password']):
         access_token = create_access_token(identity=user.id,additional_claims={'role': user.role})
         return jsonify({'message': 'Company login successful','data': {'username': user.username,'email': user.email,'role': user.role,'access_token': access_token}}), 200
     
-@app.route('/api/admin/login', methods=['POST'])
+@app.route('/api/admin/login', methods=['POST']) #adminlogin
 def admin_login():
     data = request.get_json()
     user = User.query.filter_by(email=data['email']).first()
-
     if user and check_password_hash(user.password, data['password']) and user.role == 'admin':
         access_token = create_access_token(identity=user.id, additional_claims={'role': user.role})
         return jsonify({'message': 'Admin login successful', 'data': {'username': user.username, 'email': user.email, 'role': user.role, 'access_token': access_token}}), 200
     else:
-        return jsonify({'message': 'Invalid admin credentials'}), 401
+        return jsonify({'message': 'Invalid admin account'}), 401
 
-@app.route('/api/delete/student/<int:user_id>', methods=['DELETE'])  #soft delete
+
+@app.route('/api/company/profile', methods = ['GET'])
 @jwt_required()
-def delete_student(user_id):
+def company_profile():
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+    user_id = get_jwt_identity()
+    company = Company.query.filter_by(user_id=user_id).first()
+    if not company:
+        return jsonify({'message': 'Company not found'}), 404
+    return jsonify({'username': company.username,'hr_contact': company.hr_contact,'website': company.website}), 200
+
+@app.route('/api/blacklist/student/<int:user_id>', methods=['DELETE'])  #soft delete   student 
+@jwt_required()
+def blacklist_student(user_id):
     if get_jwt().get('role') != 'admin':
         return jsonify({'message': 'Admin access required'}), 403
 
     student = User.query.get(user_id)
-    if not student or student.is_deleted:
+    if not student or student.blacklist:
         return jsonify({'message': 'Student not found'}), 404
 
-    student.is_deleted = True
+    student.blacklist = True
     db.session.commit()
 
-    return jsonify({'message': 'Student deleted successfully'}), 200
+    return jsonify({'message': 'Student blacklisted successfully'}), 200
 
-@app.route('/api/company/<int:user_id>/approve', methods=['PUT'])
+
+@app.route('/api/company/<int:user_id>/approve', methods=['PUT'])    #approve company login 
 @jwt_required()
 def approve_company(user_id):
     user = User.query.get(user_id)
@@ -138,23 +170,72 @@ def approve_company(user_id):
     user.status = 'Approved'
     db.session.commit()
     return jsonify({'message': 'Company approved successfully'}), 200
-
-@app.route('/api/delete/company/<int:user_id>', methods=['DELETE'])  #soft delete
+@app.route('/api/company/<int:user_id>/reject', methods=['PUT'])
 @jwt_required()
-def delete_company(user_id):
+def reject_company(user_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    company = User.query.get(user_id)
+    if not company:
+        return jsonify({'message': 'Company not found'}), 404
+    company.status = 'Rejected'
+    db.session.commit()
+    return jsonify({'message': 'Company rejected successfully'}), 200
+
+
+@app.route('/api/blacklist/company/<int:user_id>', methods=['DELETE'])  #soft delete compnay
+@jwt_required()
+def blacklist_company(user_id):
     if get_jwt().get('role') != 'admin':
         return jsonify({'message': 'Admin access required'}), 403
 
     company = User.query.get(user_id)
-    if not company or company.is_deleted:   
+    if not company or company.blacklist:   
         return jsonify({'message': 'Company not found'}), 404
 
-    company.is_deleted = True 
+    company.blacklist = True 
     db.session.commit()
 
-    return jsonify({'message': 'Company deleted successfully'}), 200
+    return jsonify({'message': 'Company blacklisted successfully'}), 200
 
-@app.route('/api/create/drive', methods=['POST'])
+@app.route('/api/blacklist/drive/<int:drive_id>', methods=['DELETE'])
+@jwt_required()
+def blacklist_drive(drive_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    drive = Drive.query.get(drive_id)
+    if not drive or drive.blacklist:
+        return jsonify({'message': 'Drive not found'}), 404
+    drive.blacklist = True
+    db.session.commit()
+    return jsonify({'message': 'Drive blacklisted successfully'}), 200
+
+
+@app.route('/api/drive/<int:drive_id>/approve', methods=['PUT'])
+@jwt_required()
+def approve_drive(drive_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    drive = Drive.query.get(drive_id)
+    if not drive:
+        return jsonify({'message': 'Drive not found'}), 404
+    drive.approval = 'Approved'
+    db.session.commit()
+    return jsonify({'message': 'Drive approved successfully'}), 200
+
+@app.route('/api/drive/<int:drive_id>/reject', methods=['PUT'])
+@jwt_required()
+def reject_drive(drive_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    drive = Drive.query.get(drive_id)
+    if not drive:
+        return jsonify({'message': 'Drive not found'}), 404
+    drive.approval = 'Rejected'
+    db.session.commit()
+    return jsonify({'message': 'Drive rejected successfully'}), 200
+
+@app.route('/api/create/drive', methods=['POST'])    #create drive by company 
 @jwt_required()
 def create_drive():
     if get_jwt().get('role') != 'company':
@@ -170,14 +251,17 @@ def create_drive():
         job_description=data['job_description'],
         package=data['package'],
         location=data['location'],
-        status='Pending'
+        min_cgpa=data['min_cgpa'],
+        department=data['department'],
+        status='Open',
+        approval='Pending'
     )
     db.session.add(drive)
     db.session.commit()
 
     return jsonify({'message': 'Drive created successfully'}), 201
 
-@app.route('/api/company/drives', methods=['GET'])
+@app.route('/api/company/drives', methods=['GET'])   #view all drives in companydashd
 @jwt_required()
 def company_drives():
     if get_jwt().get('role') != 'company':
@@ -186,7 +270,7 @@ def company_drives():
     user_id = get_jwt_identity()
     company = Company.query.filter_by(user_id=user_id).first()
 
-    drives = Drive.query.filter_by(company_id=company.id).all()
+    drives = Drive.query.filter_by( company_id=company.id, blacklist=False ).all()
 
     data = []
     for drive in drives:
@@ -196,13 +280,14 @@ def company_drives():
             'job_description': drive.job_description,
             'package': drive.package,
             'location': drive.location,
-            'status': drive.status
+            'status': drive.status,
+            'approval': drive.approval
         }
         data.append(drive_data)
 
     return jsonify(data), 200
 
-@app.route('/api/update/drive/<int:drive_id>', methods=['PUT'])
+@app.route('/api/update/drive/<int:drive_id>', methods=['PUT'])    #update drive 
 @jwt_required()
 def update_drive(drive_id):
     if get_jwt().get('role') != 'company':
@@ -220,9 +305,9 @@ def update_drive(drive_id):
 
     db.session.commit()
 
-    return jsonify({'message': 'Drive updated successfully'}), 200
+    return jsonify({'message': 'Drive updated successfully'}), 200     
 
-@app.route('/api/drive/<int:drive_id>/complete', methods=['PUT'])
+@app.route('/api/drive/<int:drive_id>/complete', methods=['PUT'])    #complete drive 
 @jwt_required()
 def complete_drive(drive_id):
     if get_jwt().get('role') != 'company':
@@ -289,7 +374,7 @@ def student_companies():
     users = User.query.filter_by(
         role='company',
         status='Approved',
-        is_deleted=False
+        blacklist=False
     ).all()
     data = []
     for user in users:
@@ -329,7 +414,7 @@ def student_applications():
 def student_viewdrive(company_id):
     if get_jwt().get('role') != 'student':
         return jsonify({'message': 'Student access required'}), 403
-    drives = Drive.query.filter_by(company_id=company_id,status='Pending').all()
+    drives = Drive.query.filter_by(company_id=company_id,status='Open',approval='Approved',blacklist=False).all()
     data = []
     for drive in drives:
         drive_data = {
@@ -376,9 +461,10 @@ def upload_resume():
     return jsonify({'message': 'Resume uploaded successfully'}), 200
 @app.route('/api/get-data', methods=['GET'])
 @jwt_required()
+
 def get_data():
     
-    users = User.query.filter_by(is_deleted=False).all()
+    users = User.query.filter_by(blacklist=False).all()
     data = []
     for user in users:
         user_data = {
@@ -390,6 +476,26 @@ def get_data():
             }
         data.append(user_data)
     return jsonify(data)
+
+@app.route('/api/admin/drives', methods=['GET'])
+@jwt_required()
+def admin_drives():
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    drives = Drive.query.filter_by(blacklist=False).all()
+    data = []
+    for drive in drives:
+        drive_data = {
+            'id': drive.id,
+            'company_name': drive.company.username,
+            'job_title': drive.job_title,
+            'package': drive.package,
+            'location': drive.location,
+            'status': drive.status,
+            'approval': drive.approval
+        }
+        data.append(drive_data)
+    return jsonify(data), 200
 
 if __name__ == '__main__':
     with app.app_context(): 

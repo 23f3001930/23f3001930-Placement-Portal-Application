@@ -1,35 +1,39 @@
 <template>
   <div>
 
-    <h3>Upcoming Drives</h3>
+    <h3>Open Drives</h3>
 
     <table border="1">
+      <thead>
         <tr>
-            <th>ID</th>
-            <th>Job Title</th>
-            <th>Package</th>
-            <th>Location</th>
-            <th>Status</th>
-            <th>Actions</th>
+          <th>ID</th>
+          <th>Job Title</th>
+          <th>Package</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Action</th>
+          <th>Actions</th>
         </tr>
+      </thead>
+      <tbody>
+        <tr v-for="drive in drives.filter(drive => drive.status === 'Open')" :key="drive.id">
+          <td>{{ drive.id }}</td>
+          <td>{{ drive.job_title }}</td>
+          <td>{{ drive.package }}</td>
+          <td>{{ drive.location }}</td>
+          <td>{{ drive.status }}</td>
+          <td>{{ drive.approval }}</td>
 
-        <tr v-for="drive in drives.filter(drive => drive.status === 'Pending')" :key="drive.id">
-            <td>{{ drive.id }}</td>
-            <td>{{ drive.job_title }}</td>
-            <td>{{ drive.package }}</td>
-            <td>{{ drive.location }}</td>
-            <td>{{ drive.status }}</td>
-
-            <td>
-              <div class="d-flex gap-1 flex-nowrap">
-                <button @click="updateDrive(drive.id)">Update</button>
-                <button @click="completeDrive(drive.id)">Mark Complete</button>
-                <button @click="reviewApplications(drive.id)">Review Applications</button>
-              </div>
-            </td>
-            
-
+          <td>
+            <div class="d-flex gap-1 flex-nowrap">
+              <button v-if="drive.approval !== 'Rejected'" @click="updateDrive(drive)">Update</button>
+              <button v-if="drive.approval !== 'Rejected'" @click="completeDrive(drive.id)">Mark Complete</button>
+              <button v-if="drive.approval !== 'Rejected'" @click="reviewApplications(drive.id)">Review
+                Applications</button>
+            </div>
+          </td>
         </tr>
+      </tbody>
     </table>
 
     <div v-if="selectedDrive">
@@ -67,6 +71,7 @@
     <h3>Closed Drives</h3>
 
     <table border="1">
+      <thead>
       <tr>
         <th>ID</th>
         <th>Job Title</th>
@@ -74,7 +79,8 @@
         <th>Location</th>
         <th>Status</th>
       </tr>
-
+      </thead>
+      <tbody>
       <tr v-for="drive in drives.filter(drive => drive.status === 'Complete')" :key="drive.id">
         <td>{{ drive.id }}</td>
         <td>{{ drive.job_title }}</td>
@@ -82,12 +88,10 @@
         <td>{{ drive.location }}</td>
         <td>{{ drive.status }}</td>
       </tr>
+      </tbody>
     </table>
     <br>
 
-    <button @click="goBack">
-      Go Back
-    </button>
   </div>
 </template>
 
@@ -120,27 +124,27 @@ export default {
       console.log('Company Drives response:', res.data)
       this.drives = res.data || []
     },
-    updatedDrive(drive) {
+    updateDrive(drive) {
       this.selectedDrive = { ...drive }
     },
     reviewApplications(id) {
       this.$router.push(`/company/drive/${id}/applications`)
     },
     async saveDrive() {
-        const token = localStorage.getItem('token')
+      const token = localStorage.getItem('token')
 
-        await axios.put(
-            `http://localhost:5000/api/update/drive/${this.selectedDrive.id}`,
-            this.selectedDrive,
-            {
-            headers: {
-                Authorization: `Bearer ${token}`,
-            },
-            }
-        )
+      await axios.put(
+        `http://localhost:5000/api/update/drive/${this.selectedDrive.id}`,
+        this.selectedDrive,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
 
-        this.selectedDrive = null
-        this.fetchDrives()
+      this.selectedDrive = null
+      this.fetchDrives()
     },
     async completeDrive(id) {
       const token = localStorage.getItem('token')
@@ -158,9 +162,7 @@ export default {
       this.fetchDrives()
     },
   },
-  goBack() {
-    this.$router.push('/company')
-  },
+
   mounted() {
     this.fetchDrives()
   },

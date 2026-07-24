@@ -36,6 +36,7 @@ export default {
         this.$emit('logged-in')                         //so we will keep it in local storage or session storage     . set item and then  name will be admin_token  
       } catch (error) {                                   // then set it to access_token
         console.error('Admin Login error:', error)
+        alert(error.response.data.message)
       }
     },
   },

@@ -2,70 +2,62 @@
   <div>
     <h2>Received Applications</h2>
     <table border="1">
-      <tr>
-        <th>Student Name</th>
-        <th>Student Email</th>
-        <th>Department</th>
-        <th>CGPA</th>
-        <th>Year</th>
-        <th>Resume</th>
-        <th>Select</th>
-      </tr>
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Student Email</th>
+          <th>Department</th>
+          <th>CGPA</th>
+          <th>Year</th>
+          <th>Resume</th>
+          <th>Status</th>
+          <th>Select</th>
+        </tr>
+      </thead>
 
-      <tr
-        v-for="application in application_details":key="application.id">
-        <td>{{ application.student_name }}</td>
-        <td>{{ application.student_email }}</td>
-        <td>{{ application.department }}</td>
-        <td>{{ application.cgpa }}</td>
-        <td>{{ application.year }}</td>
+      <tbody>
+        <tr v-for="application in application_details" :key="application.id">
+          <td>{{ application.student_name }}</td>
+          <td>{{ application.student_email }}</td>
+          <td>{{ application.department }}</td>
+          <td>{{ application.cgpa }}</td>
+          <td>{{ application.year }}</td>
 
-        <td>
-          <button @click="viewResume(application.resume)">
-            View Resume
-          </button>
-        </td>
-
-        <td>
-          <div class="dropdown">
-          <button
-            class="btn btn-secondary dropdown-toggle"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false" >
-            Select
-          </button>
-          <ul class="dropdown-menu">
-            <li>
-              <button
-                class="dropdown-item"
-                type="button"
-                @click="updateStatus(application.id, 'Shortlisted')" >
-                Shortlisted
+          <td>
+            <button @click="viewResume(application.resume)">
+              View Resume
+            </button>
+          </td>
+          <td>{{ application.status }}</td>
+          <td>
+            <div class="dropdown">
+              <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false">
+                Select
               </button>
-            </li>
+              <ul class="dropdown-menu">
+                <li>
+                  <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Shortlisted')">
+                    Shortlisted
+                  </button>
+                </li>
 
-            <li>
-              <button
-                class="dropdown-item"
-                type="button"
-                @click="updateStatus(application.id, 'Selected')" >
-                Selected
-              </button>
-            </li>
+                <li>
+                  <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Selected')">
+                    Selected
+                  </button>
+                </li>
 
-            <li>
-              <button
-                class="dropdown-item"
-                type="button"
-                @click="updateStatus(application.id, 'Rejected')" >
-                Rejected
-              </button>
-            </li>
-          </ul>
-        </div>
-      </td>
-      </tr>
+                <li>
+                  <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Rejected')">
+                    Rejected
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </td>
+        </tr>
+      </tbody>
     </table>
 
   </div>

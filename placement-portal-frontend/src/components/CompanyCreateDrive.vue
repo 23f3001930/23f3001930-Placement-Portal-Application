@@ -18,9 +18,25 @@
                 <label for="location">Location:</label>
                 <input type="text" id="location" v-model="form.location" required/>
             </div>
+            <div>
+                <label>Minimum CGPA:</label>
+                <input type="number" step="0.1" v-model.number="form.min_cgpa" required />
+            </div>
+
+            <div>
+                <label>Eligible Department:</label>
+                <select v-model="form.department" required>
+                    <option disabled value="">Select Department</option>
+                    <option>Computer</option>
+                    <option>IT</option>
+                    <option>EXTC</option>
+                    <option>Mechanical</option>
+                    <option>Civil</option>
+                </select>
+            </div>
+
 
             <button type="submit">Create Drive</button>
-
         </form>
     </div>
 </template>
@@ -37,6 +53,8 @@ export default {
             job_description: '',
             package: 0,
             location: '',
+            min_cgpa: 0,
+            department: ''
         },
         }
     },
@@ -50,12 +68,14 @@ export default {
                        Authorization: `Bearer ${token}`,
                     },
                 })
-                alert('Drive created successfully!')
+                alert("Drive created successfully! Waiting for admin approval.")
                 this.form = {
                     job_title: '',
                     job_description: '',
                     package: 0,
                     location: '',
+                    min_cgpa: 0,
+                    department: ''
                 }
                 this.$emit('drive-created')
             } catch (error) {

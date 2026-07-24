@@ -13,7 +13,7 @@ class User(db.Model):
     cgpa = db.Column(db.Float)
     year = db.Column(db.Integer)
     resume = db.Column(db.String(255))
-    is_deleted = db.Column(db.Boolean, default=False, nullable=False)
+    blacklist = db.Column(db.Boolean, default=False, nullable=False)
     applications = db.relationship('Application', backref='user', lazy=True)
 
 class Company(db.Model):
@@ -32,8 +32,12 @@ class Drive(db.Model):
     job_description = db.Column(db.String(500), nullable=False)
     package = db.Column(db.Float, nullable=False)
     location = db.Column(db.String(100), nullable=False)
-    status = db.Column(db.String(20), default='Pending', nullable=False)
+    status = db.Column(db.String(20), default='Open', nullable=False) # Drive lifecycle
     #Pending, Complete
+    min_cgpa = db.Column(db.Float, nullable=False)
+    eligible_department = db.Column(db.String(100), nullable=False)
+    approval = db.Column(db.String(20), default="Pending", nullable=False)  # Admin approval
+    blacklist = db.Column(db.Boolean, default=False, nullable=False)
     applications = db.relationship('Application', backref='drive', lazy=True)
 
 

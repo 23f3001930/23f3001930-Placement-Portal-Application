@@ -9,12 +9,14 @@
     <h3>Companies</h3>
 
     <table border="1">
+      <thead>
         <tr>
           <th>ID</th>
           <th>Company Name</th>
           <th>Action</th>
         </tr>
-
+        </thead>
+        <tbody>
         <tr v-for="company in companies" :key="company.id">
           <td>{{ company.id }}</td>
           <td>{{ company.username }}</td>
@@ -25,6 +27,7 @@
             </button>
           </td>
         </tr>
+        </tbody>
     </table>
 
     <br>
@@ -32,6 +35,7 @@
     <h3>Applied Drives</h3>
 
     <table border="1">
+      <thead>
         <tr>
           <th>ID</th>
           <th>Drive Name</th>
@@ -46,6 +50,7 @@
           <td>{{ application.applied_date }}</td>
           <td>{{ application.status }}</td>
         </tr> 
+        </thead>
     </table>
 
   </div>

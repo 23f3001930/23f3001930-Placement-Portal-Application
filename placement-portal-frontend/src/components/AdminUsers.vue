@@ -1,16 +1,18 @@
 <template>
   <div>
-
-    <h3>Students</h3>
+    <h4>Total Students: {{ totalStudents }}</h4>
+    <h4>Students</h4>
     <table border="1">
+      <thead>
       <tr>
         <th>ID</th>
         <th>Username</th>
         <th>Email</th>
         <th>Role</th>
-        <th>Delete</th>
+        <th>Blacklist</th>
       </tr>
-
+      </thead>
+      <tbody>
       <tr v-for="user in users.filter(user => user.role === 'student')" :key="user.id">
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
@@ -18,27 +20,31 @@
         <td>{{ user.role }}</td>
 
         <td>
-          <button @click="deleteStudent(user.id)">
-            Delete
+          <button @click="blacklistStudent(user.id)">
+            Blacklist
           </button>
         </td>
       </tr>
+        </tbody>
+
     </table>
 
     <br>
-
-    <h3>Companies</h3>
+    <h4>Total Companies: {{ totalCompanies }}</h4>
+    <h4>Companies</h4>
     <table border="1">
+      <thead>
       <tr>
         <th>ID</th>
         <th>Username</th>
         <th>Email</th>
         <th>Role</th>
         <th>Status</th>
-        <th>Approve</th>
-        <th>Delete</th>
+        <th>Action</th>
+        <th>Blacklist</th>
       </tr>
-
+      </thead>
+      <tbody>
       <tr v-for="user in users.filter(user => user.role === 'company')" :key="user.id">
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
@@ -47,21 +53,108 @@
         <td>{{ user.status }}</td>
 
         <td>
-          <button
-            v-if="user.status === 'Pending'"
-            @click="approveCompany(user.id)">
-            Approve
-          </button>
-        </td>
+          <div v-if="user.status === 'Pending'" class="dropdown">
+            <button
+              class="btn btn-secondary dropdown-toggle"
+              type="button"
+              id="dropdownMenuButton1"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
 
+              Action
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+              <li>
+                <a class="dropdown-item" href="#" @click.prevent="approveCompany(user.id)">
+                  Approve
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="#" @click.prevent="rejectCompany(user.id)">
+                  Reject
+                </a>
+              </li>
+            </ul>
+          </div>
+          <span v-else>
+            {{ user.status }}
+          </span>
+        </td>
         <td>
-          <button @click="deleteCompany(user.id)">
-            Delete
+          <button @click="blacklistCompany(user.id)">
+            Blacklist
           </button>
         </td>
       </tr>
+      </tbody>
     </table>
+    <h4>Total Placement Drives: {{ totalDrives }}</h4>
+    <h4>Drives</h4>
+    <table border="1">
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Company Name</th>
+        <th>Job Title</th>
+        <th>Package</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Action</th>
+        <th>Blacklist</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr v-for="drive in drives" :key="drive.id">
+        <td>{{ drive.id }}</td>
+        <td>{{ drive.company_name }}</td>
+        <td>{{ drive.job_title }}</td>
+        <td>{{ drive.package }}</td>
+        <td>{{ drive.location }}</td>
+        <td>{{ drive.status }}</td>
 
+        <td>
+          <div v-if="drive.approval === 'Pending'" class="dropdown">
+            <button
+              class="btn btn-secondary dropdown-toggle"
+              type="button"
+              id="dropdownMenuButton1"
+              data-bs-toggle="dropdown"
+              aria-expanded="false">
+              Action
+            </button>
+
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+
+              <li>
+                <a class="dropdown-item" href="#" @click.prevent="approveDrive(drive.id)">
+                  Approve
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item" href="#" @click.prevent="rejectDrive(drive.id)">
+                  Reject
+                </a>
+              </li>
+
+            </ul>
+
+          </div>
+
+          <span v-else>
+            {{ drive.approval }}
+          </span>
+
+        </td>
+
+        <td>
+          <button @click="blacklistDrive(drive.id)">
+            Blacklist
+          </button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
   </div>
 </template>
 <script>
@@ -72,6 +165,7 @@ export default {
   data() {
     return {
       users: [],
+      drives: []
     }
   },
   methods: {
@@ -85,11 +179,11 @@ export default {
       console.log('User Details response:', res.data)
       this.users = res.data || []
     },
-    async deleteStudent(id) {
+    async blacklistStudent(id) {
       const token = localStorage.getItem('admin_token')
 
       await axios.delete(
-        `http://localhost:5000/api/delete/student/${id}`,
+        `http://localhost:5000/api/blacklist/student/${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -115,11 +209,12 @@ export default {
       this.fetchUserDetails()
     },
 
-    async deleteCompany(id) {
+    async rejectCompany(id) {
       const token = localStorage.getItem('admin_token')
 
-      await axios.delete(
-        `http://localhost:5000/api/delete/company/${id}`,
+      await axios.put(
+        `http://localhost:5000/api/company/${id}/reject`,
+        {},
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -129,10 +224,102 @@ export default {
 
       this.fetchUserDetails()
     },
+
+    async blacklistCompany(id) {
+      const token = localStorage.getItem('admin_token')
+
+      await axios.delete(
+        `http://localhost:5000/api/blacklist/company/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.fetchUserDetails()
+    },
+    async fetchDriveDetails() {
+      const token = localStorage.getItem('admin_token')
+
+      const res = await axios.get(
+        'http://localhost:5000/api/admin/drives',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      console.log('Drive Details response:', res.data)
+      this.drives = res.data || []
+    },
+    async approveDrive(id) {
+      const token = localStorage.getItem('admin_token')
+
+      await axios.put(
+        `http://localhost:5000/api/drive/${id}/approve`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.fetchDriveDetails()
+    },
+    async rejectDrive(id) {
+      const token = localStorage.getItem('admin_token')
+
+      await axios.put(
+        `http://localhost:5000/api/drive/${id}/reject`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.fetchDriveDetails()
+    },
+    async blacklistDrive(id) {
+      const token = localStorage.getItem('admin_token')
+
+      await axios.delete(
+        `http://localhost:5000/api/blacklist/drive/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.fetchDriveDetails()
+    }
+
+
   },
+
+  computed: {
+    totalStudents() {
+      return this.users.filter(user => user.role === 'student').length
+    },
+
+    totalCompanies() {
+      return this.users.filter(user => user.role === 'company').length
+    },
+
+    totalDrives() {
+      return this.drives.length
+    }
+  },
+
 
   mounted() {
     this.fetchUserDetails()
+    this.fetchDriveDetails()
   },
 }
 </script>

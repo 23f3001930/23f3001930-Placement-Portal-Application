@@ -38,6 +38,7 @@ export default {
         this.$emit('logged-in')
       } catch (error) {
         console.error('Login error:', error)
+        alert(error.response.data.message)
       }
     }
   }

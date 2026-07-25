@@ -16,7 +16,14 @@
         </div>
         <div>
             <label for="department">Department:</label>
-            <input type="text" id="department" name="department" v-model="form.department" required>
+            <select id="department" v-model="form.department" required>
+                <option disabled value="">Select Department</option>
+                <option>Computer</option>
+                <option>IT</option>
+                <option>EXTC</option>
+                <option>Mechanical</option>
+                <option>Civil</option>
+            </select>
         </div>
 
         <div>

@@ -1,6 +1,10 @@
 <template>
   <div>
     <h4>Total Students: {{ totalStudents }}</h4>
+    <div>
+      <label>Search Students:</label>
+      <input type="text" v-model="searchStudent" placeholder="Search by username, email ">
+    </div>
     <h4>Students</h4>
     <table border="1">
       <thead>
@@ -13,7 +17,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr v-for="user in users.filter(user => user.role === 'student')" :key="user.id">
+      <tr v-for="user in filteredStudents" :key="user.id">
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
         <td>{{ user.email }}</td>
@@ -31,6 +35,10 @@
 
     <br>
     <h4>Total Companies: {{ totalCompanies }}</h4>
+    <div>
+      <label>Search Companies:</label>
+      <input type="text" v-model="searchCompany" placeholder="Search by username or email">
+    </div>
     <h4>Companies</h4>
     <table border="1">
       <thead>
@@ -45,7 +53,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr v-for="user in users.filter(user => user.role === 'company')" :key="user.id">
+      <tr v-for="user in filteredCompanies" :key="user.id">
         <td>{{ user.id }}</td>
         <td>{{ user.username }}</td>
         <td>{{ user.email }}</td>
@@ -89,6 +97,10 @@
       </tbody>
     </table>
     <h4>Total Placement Drives: {{ totalDrives }}</h4>
+    <div>
+      <label>Search Drives:</label>
+      <input type="text" v-model="searchDrive" placeholder="Search by company, job title or location">
+    </div>
     <h4>Drives</h4>
     <table border="1">
       <thead>
@@ -99,19 +111,22 @@
         <th>Package</th>
         <th>Location</th>
         <th>Status</th>
+        <th>Created At</th>
+        <th>Application Deadline</th>
         <th>Action</th>
         <th>Blacklist</th>
       </tr>
       </thead>
       <tbody>
-      <tr v-for="drive in drives" :key="drive.id">
+      <tr v-for="drive in filteredDrives" :key="drive.id">
         <td>{{ drive.id }}</td>
         <td>{{ drive.company_name }}</td>
         <td>{{ drive.job_title }}</td>
         <td>{{ drive.package }}</td>
         <td>{{ drive.location }}</td>
         <td>{{ drive.status }}</td>
-
+        <td>{{ drive.created_at }}</td>
+        <td>{{ drive.deadline }}</td>
         <td>
           <div v-if="drive.approval === 'Pending'" class="dropdown">
             <button
@@ -165,7 +180,10 @@ export default {
   data() {
     return {
       users: [],
-      drives: []
+      drives: [],
+      searchStudent: '',
+      searchCompany: '',
+      searchDrive: ''
     }
   },
   methods: {
@@ -313,13 +331,39 @@ export default {
 
     totalDrives() {
       return this.drives.length
-    }
+    },
+    filteredStudents() {
+      const search = this.searchStudent.toLowerCase()
+      return this.users.filter(user =>
+        user.role === 'student' &&
+        ( user.username.toLowerCase().includes(this.searchStudent.toLowerCase()) ||
+          user.email.toLowerCase().includes(this.searchStudent.toLowerCase())  )
+      )
+    },
+
+    filteredCompanies() {
+      const search = this.searchCompany.toLowerCase()
+      return this.users.filter(user =>
+        user.role === 'company' &&
+        (user.username.toLowerCase().includes(this.searchCompany.toLowerCase()) ||
+          user.email.toLowerCase().includes(this.searchCompany.toLowerCase()) )
+      )
+    },
+
+    filteredDrives() {
+      const search = this.searchDrive.toLowerCase()
+
+      return this.drives.filter(drive =>
+        drive.company_name.toLowerCase().includes(search) ||
+        drive.job_title.toLowerCase().includes(search) ||
+        drive.location.toLowerCase().includes(search)
+      )
+    },
   },
-
-
   mounted() {
     this.fetchUserDetails()
     this.fetchDriveDetails()
+
   },
 }
 </script>

@@ -10,6 +10,10 @@
           <th>Job Title</th>
           <th>Package</th>
           <th>Location</th>
+          <th>Minimum CGPA</th>
+          <th>Eligible Department</th>
+          <th>Created At</th>
+          <th>Deadline</th>
           <th>Status</th>
           <th>Action</th>
           <th>Actions</th>
@@ -17,12 +21,16 @@
       </thead>
       <tbody>
         <tr v-for="drive in drives.filter(drive => drive.status === 'Open')" :key="drive.id">
-          <td>{{ drive.id }}</td>
-          <td>{{ drive.job_title }}</td>
-          <td>{{ drive.package }}</td>
-          <td>{{ drive.location }}</td>
-          <td>{{ drive.status }}</td>
-          <td>{{ drive.approval }}</td>
+          <td>{{drive.id}}</td>
+          <td>{{drive.job_title}}</td>
+          <td>{{drive.package}}</td>
+          <td>{{drive.location}}</td>
+          <td>{{drive.min_cgpa}}</td>
+          <td>{{drive.eligible_department}}</td>
+          <td>{{ drive.created_at }}</td>
+          <td>{{ drive.deadline }}</td>
+          <td>{{drive.status}}</td>
+          <td>{{drive.approval}}</td>
 
           <td>
             <div class="d-flex gap-1 flex-nowrap">
@@ -61,6 +69,28 @@
           <input type="text" v-model="selectedDrive.location" required>
         </div>
 
+        <div>
+          <label>Minimum CGPA:</label>
+          <input type="number" step="0.1" v-model.number="selectedDrive.min_cgpa" required>
+        </div>
+
+        <div>
+          <label>Eligible Department:</label>
+          <select v-model="selectedDrive.eligible_department" required>
+            <option disabled value="">Select Department</option>
+            <option>Computer</option>
+            <option>IT</option>
+            <option>EXTC</option>
+            <option>Mechanical</option>
+            <option>Civil</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Application Deadline:</label>
+          <input type="datetime-local" v-model="selectedDrive.deadline" required>
+        </div>
+
         <button type="submit">Update Drive</button>
 
       </form>
@@ -77,6 +107,10 @@
         <th>Job Title</th>
         <th>Package</th>
         <th>Location</th>
+        <th>Minimum CGPA</th>
+        <th>Eligible Department</th>
+        <th>Created At</th>
+        <th>Deadline</th>
         <th>Status</th>
       </tr>
       </thead>
@@ -86,6 +120,10 @@
         <td>{{ drive.job_title }}</td>
         <td>{{ drive.package }}</td>
         <td>{{ drive.location }}</td>
+        <td>{{ drive.min_cgpa }}</td>
+        <td>{{ drive.eligible_department }}</td>
+        <td>{{ drive.created_at }}</td>
+        <td>{{ drive.deadline }}</td>
         <td>{{ drive.status }}</td>
       </tr>
       </tbody>

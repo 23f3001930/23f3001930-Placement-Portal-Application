@@ -25,7 +25,7 @@
 
             <div>
                 <label>Eligible Department:</label>
-                <select v-model="form.department" required>
+                <select v-model="form.eligible_department" required>
                     <option disabled value="">Select Department</option>
                     <option>Computer</option>
                     <option>IT</option>
@@ -35,7 +35,10 @@
                 </select>
             </div>
 
-
+            <div>
+                <label>Application Deadline:</label>
+                <input type="datetime-local" v-model="form.deadline" required>
+            </div>
             <button type="submit">Create Drive</button>
         </form>
     </div>
@@ -54,7 +57,8 @@ export default {
             package: 0,
             location: '',
             min_cgpa: 0,
-            department: ''
+            eligible_department: '',
+            deadline: ''
         },
         }
     },
@@ -75,7 +79,7 @@ export default {
                     package: 0,
                     location: '',
                     min_cgpa: 0,
-                    department: ''
+                    eligible_department: ''
                 }
                 this.$emit('drive-created')
             } catch (error) {

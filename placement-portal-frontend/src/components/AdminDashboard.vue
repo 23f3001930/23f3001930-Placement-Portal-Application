@@ -7,24 +7,23 @@
     <nav>               <!-- mske it active-->
 
       <button @click="activeTab = 'users'" :class="{ active: activeTab === 'users' }">Users</button>
-
+      <button @click="activeTab = 'appliedStudents'" :class="{ active: activeTab === 'appliedStudents' }"> Applied Student </button>
     </nav>
     <main>
 
       <AdminUsers v-if="activeTab === 'users'" />
-
+      <AdminAppliedStudents v-if="activeTab === 'appliedStudents'" />
     </main>
-    <div></div>
     
   </div>
 </template>
 <script>
 
 import AdminUsers from '../components/AdminUsers.vue';
-
+import AdminAppliedStudents from '../components/AdminAppliedStudents.vue'
 export default {
   name: 'AdminDashboard',
-  components: { AdminUsers },
+  components: { AdminUsers, AdminAppliedStudents },
 
   data() {
     return {

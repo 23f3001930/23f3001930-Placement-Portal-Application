@@ -252,7 +252,9 @@ def create_drive():
         package=data['package'],
         location=data['location'],
         min_cgpa=data['min_cgpa'],
-        department=data['department'],
+        eligible_department=data['eligible_department'],
+        created_at=datetime.now(),
+        deadline=datetime.fromisoformat(data['deadline']),
         status='Open',
         approval='Pending'
     )
@@ -266,12 +268,9 @@ def create_drive():
 def company_drives():
     if get_jwt().get('role') != 'company':
         return jsonify({'message': 'Company access required'}), 403
-
     user_id = get_jwt_identity()
     company = Company.query.filter_by(user_id=user_id).first()
-
     drives = Drive.query.filter_by( company_id=company.id, blacklist=False ).all()
-
     data = []
     for drive in drives:
         drive_data = {
@@ -280,6 +279,10 @@ def company_drives():
             'job_description': drive.job_description,
             'package': drive.package,
             'location': drive.location,
+            'min_cgpa': drive.min_cgpa,
+            'eligible_department': drive.eligible_department,
+            'created_at': drive.created_at,
+            'deadline': drive.deadline,
             'status': drive.status,
             'approval': drive.approval
         }
@@ -302,7 +305,9 @@ def update_drive(drive_id):
     drive.job_description = data['job_description']
     drive.package = data['package']
     drive.location = data['location']
-
+    drive.min_cgpa = data['min_cgpa']
+    drive.eligible_department = data['eligible_department']
+    drive.deadline = datetime.fromisoformat(data['deadline'])
     db.session.commit()
 
     return jsonify({'message': 'Drive updated successfully'}), 200     
@@ -350,18 +355,12 @@ def drive_applications(drive_id):
 def update_application_status(application_id):
     if get_jwt().get('role') != 'company':
         return jsonify({'message': 'Company access required'}), 403
-
     data = request.get_json()
-
     application = Application.query.get(application_id)
-
     if not application:
         return jsonify({'message': 'Application not found'}), 404
-
     application.status = data['status']
-
     db.session.commit()
-
     return jsonify({
         'message': 'Application status updated successfully'
     }), 200
@@ -423,6 +422,10 @@ def student_viewdrive(company_id):
             'job_description': drive.job_description,
             'package': drive.package,
             'location': drive.location,
+            'min_cgpa': drive.min_cgpa,
+            'eligible_department': drive.eligible_department,
+            'created_at': drive.created_at,
+            'deadline': drive.deadline,
             'status': drive.status
         }
         data.append(drive_data)
@@ -434,6 +437,18 @@ def student_apply(drive_id):
     if get_jwt().get('role') != 'student':
         return jsonify({'message': 'Student access required'}), 403
     user_id = get_jwt_identity()
+    student = User.query.get(user_id)
+    drive = Drive.query.get(drive_id)
+    if not student.resume:
+        return jsonify({
+        'message': 'Please upload your resume before applying.'}), 400
+    if datetime.now() > drive.deadline:
+        return jsonify({'message': 'Application deadline has passed'}), 400
+    if student.cgpa < drive.min_cgpa:
+        return jsonify({'message': 'Minimum CGPA criteria not met'}), 400
+
+    if student.department != drive.eligible_department:
+        return jsonify({'message': 'Your department is not eligible for this drive.'}), 400
     application = Application.query.filter_by(user_id=user_id,drive_id=drive_id).first()
     if application:
         return jsonify({'message': 'Already applied'}), 400
@@ -492,11 +507,33 @@ def admin_drives():
             'package': drive.package,
             'location': drive.location,
             'status': drive.status,
+            'created_at': drive.created_at,
+            'deadline': drive.deadline,
             'approval': drive.approval
         }
         data.append(drive_data)
     return jsonify(data), 200
 
+@app.route('/api/admin/appliedstudents', methods=['GET'])
+@jwt_required()
+def admin_applied_students():
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    applications = Application.query.all()
+    data = []
+    for application in applications:
+        application_data = {
+            'id': application.id,
+            'student_name': application.user.username,
+            'company_name': application.drive.company.username,
+            'job_title': application.drive.job_title,
+            'package': application.drive.package,
+            'location': application.drive.location,
+            'deadline': application.drive.deadline.strftime('%d-%m-%Y %I:%M %p'),
+            'status': application.status
+        }
+        data.append(application_data)
+    return jsonify(data), 200
 if __name__ == '__main__':
     with app.app_context(): 
         db.create_all()

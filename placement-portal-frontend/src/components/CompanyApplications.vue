@@ -59,6 +59,7 @@
         </tr>
       </tbody>
     </table>
+    <button @click="goBack"> Go Back </button>
 
   </div>
 </template>
@@ -118,6 +119,7 @@ export default {
 
       this.fetchApplicationDetails()
     },
+    goBack() {  this.$router.back()   }
   },
 
   mounted() {

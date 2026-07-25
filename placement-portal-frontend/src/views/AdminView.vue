@@ -13,12 +13,13 @@
 <script>
 import AdminDashboard from '@/components/AdminDashboard.vue';
 import AdminLogin from '@/components/AdminLogin.vue';
-
+import AdminAppliedStudents from '../components/AdminAppliedStudents.vue'
 export default {
   name: "AdminView",
   components: {
     AdminLogin,
-    AdminDashboard
+    AdminDashboard,
+    AdminAppliedStudents
   },
   data() {
     return {

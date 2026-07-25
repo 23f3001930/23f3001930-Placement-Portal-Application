@@ -36,6 +36,8 @@ class Drive(db.Model):
     #Pending, Complete
     min_cgpa = db.Column(db.Float, nullable=False)
     eligible_department = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now, nullable=False)
+    deadline = db.Column(db.DateTime, nullable=False)
     approval = db.Column(db.String(20), default="Pending", nullable=False)  # Admin approval
     blacklist = db.Column(db.Boolean, default=False, nullable=False)
     applications = db.relationship('Application', backref='drive', lazy=True)

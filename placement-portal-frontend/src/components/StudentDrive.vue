@@ -2,13 +2,6 @@
   <div>
 
     <div v-if="!selectedDrive">
-
-      <div>
-        <h3>{{ company.username }}</h3>
-        <p>HR Contact: {{ company.hr_contact }}</p>
-        <p>Website: {{ company.website }}</p>
-      </div>
-
       <h3>Current Drives</h3>
 
       <table border="1">
@@ -18,6 +11,10 @@
             <th>Job Title</th>
             <th>Package</th>
             <th>Location</th>
+            <th>Minimum CGPA</th>
+            <th>Eligible Department</th>
+            <th>Created At</th>
+            <th>Application Deadline</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -27,7 +24,10 @@
             <td>{{ drive.job_title }}</td>
             <td>{{ drive.package }}</td>
             <td>{{ drive.location }}</td>
-
+            <td>{{drive.min_cgpa}}</td>
+            <td>{{drive.eligible_department}}</td>
+            <td>{{ drive.created_at }}</td>
+            <td>{{ drive.deadline }}</td>
             <td>
               <button @click="viewDrive(drive)">
                 Details
@@ -44,19 +44,17 @@
     </div>
 
     <div v-if="selectedDrive">
-
       <h2>Drive Details</h2>
-
       <p>Job Title</p>
       <p>{{ selectedDrive.job_title }}</p>
-
       <p>Job Description</p>
       <p>{{ selectedDrive.job_description }}</p>
-
-      <p>Salary: {{ selectedDrive.package }}</p>
-
+      <p>Package: {{ selectedDrive.package }}</p>
       <p>Location: {{ selectedDrive.location }}</p>
-
+      <p><strong>Minimum CGPA:</strong> {{ selectedDrive.min_cgpa }}</p>
+      <p><strong>Eligible Department:</strong> {{ selectedDrive.eligible_department }}</p>
+      <p><strong>Created At:</strong> {{ selectedDrive.created_at }}</p>
+      <p><strong>Application Deadline:</strong> {{ selectedDrive.deadline }}</p>
       <button @click="applyDrive(selectedDrive.id)">
         Apply
       </button>

@@ -45,12 +45,10 @@
 
     <div v-if="selectedDrive">
       <h2>Drive Details</h2>
-      <p>Job Title</p>
-      <p>{{ selectedDrive.job_title }}</p>
-      <p>Job Description</p>
-      <p>{{ selectedDrive.job_description }}</p>
-      <p>Package: {{ selectedDrive.package }}</p>
-      <p>Location: {{ selectedDrive.location }}</p>
+      <p><strong>Job Title:</strong> {{ selectedDrive.job_title }}</p>
+      <p><strong>Job Description:</strong> {{ selectedDrive.job_description }}</p>
+      <p><strong>Package:</strong> {{ selectedDrive.package }}</p>
+      <p><strong>Location:</strong> {{ selectedDrive.location }}</p>
       <p><strong>Minimum CGPA:</strong> {{ selectedDrive.min_cgpa }}</p>
       <p><strong>Eligible Department:</strong> {{ selectedDrive.eligible_department }}</p>
       <p><strong>Created At:</strong> {{ selectedDrive.created_at }}</p>

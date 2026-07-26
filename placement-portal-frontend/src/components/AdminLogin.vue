@@ -11,6 +11,7 @@
         <input type="password" id="password" name="password" v-model="form.password" required />
       </div>
       <button type="submit">Login</button>
+      <button @click="goHome"> Back to Home</button>
     </form>
   </div>
 </template>
@@ -39,6 +40,9 @@ export default {
         alert(error.response.data.message)
       }
     },
+    goHome() {
+      this.$router.push('/')
+    }
   },
 }
 </script>

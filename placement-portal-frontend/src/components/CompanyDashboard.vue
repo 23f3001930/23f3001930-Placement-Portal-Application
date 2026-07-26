@@ -22,13 +22,9 @@
     </nav>
 
     <main>
-      <CompanyDrives
-        v-if="activeTab==='drives'"
-      />
+      <CompanyDrives v-if="activeTab==='drives'" />
+      <CompanyCreateDrive v-if="activeTab==='createDrive'" />
 
-      <CompanyCreateDrive
-        v-if="activeTab==='createDrive'"
-      />
     </main>
 
   </div>
@@ -38,20 +34,24 @@
 import axios from 'axios'
 import CompanyDrives from '../components/CompanyDrives.vue'
 import CompanyCreateDrive from '../components/CompanyCreateDrive.vue'
-
+import CompanyApplication from '../components/CompanyApplication.vue'
+import CompanyShortlisted from '../components/CompanyShortlisted.vue'
 export default{
   name:'CompanyDashboard',
 
   components:{
     CompanyDrives,
-    CompanyCreateDrive
+    CompanyCreateDrive,
+    CompanyApplication,
+    CompanyShortlisted,
   },   
 
   data(){
     return{
       hr_contact: '',
       website: '',
-      activeTab:'drives'
+      activeTab:'drives',
+
     }
   },
 methods: {
@@ -70,7 +70,6 @@ methods: {
       this.hr_contact = res.data.hr_contact
       this.website = res.data.website
     },
-
     logout(){
       localStorage.removeItem('token')
       this.$router.push('/')

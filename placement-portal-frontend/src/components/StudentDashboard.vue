@@ -5,7 +5,9 @@
       <h2>Student Dashboard</h2>
       <button @click="logout">Logout</button>
     </header>
-
+    <button @click="viewHistory">
+        Placement History
+    </button>
     <h3>Companies</h3>
 
     <table border="1">
@@ -112,8 +114,11 @@ export default {
       localStorage.removeItem('token')
       this.$router.push('/')
     },
+    viewHistory() {
+      this.$router.push('/student/applicationhistory')
+    },
   },
-
+  
   mounted() {
     this.fetchCompanies()
     this.fetchApplications()

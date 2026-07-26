@@ -253,6 +253,7 @@ def create_drive():
         location=data['location'],
         min_cgpa=data['min_cgpa'],
         eligible_department=data['eligible_department'],
+        min_year=data['min_year'],
         created_at=datetime.now(),
         deadline=datetime.fromisoformat(data['deadline']),
         status='Open',
@@ -280,6 +281,7 @@ def company_drives():
             'package': drive.package,
             'location': drive.location,
             'min_cgpa': drive.min_cgpa,
+            'min_year': drive.min_year, 
             'eligible_department': drive.eligible_department,
             'created_at': drive.created_at,
             'deadline': drive.deadline,
@@ -345,7 +347,10 @@ def drive_applications(drive_id):
             'cgpa': application.user.cgpa,
             'year': application.user.year,
             'resume': application.user.resume,
-            'status': application.status
+            'status': application.status,
+            'interview_datetime': application.interview_datetime,
+            'meeting_link': application.meeting_link,
+            'feedback': application.feedback
         }
         data.append(application_data)
     return jsonify(data), 200
@@ -364,6 +369,65 @@ def update_application_status(application_id):
     return jsonify({
         'message': 'Application status updated successfully'
     }), 200
+
+@app.route('/api/company/application/<int:application_id>/interview', methods=['PUT'])
+@jwt_required()
+def schedule_interview(application_id):
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+    application = Application.query.get(application_id)
+    if not application:
+        return jsonify({'message': 'Application not found'}), 404
+    data = request.get_json()
+    application.interview_datetime = datetime.fromisoformat( data['interview_datetime'] )
+    application.meeting_link = data['meeting_link']
+    application.feedback = data['feedback']
+    application.status = 'Interview'
+    db.session.commit()
+    return jsonify({'message': 'Interview scheduled successfully'}), 200
+
+@app.route('/api/company/application/<int:application_id>', methods=['GET'])
+@jwt_required()
+def get_interview(application_id):
+
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+
+    application = Application.query.get(application_id)
+
+    if not application:
+        return jsonify({'message': 'Application not found'}), 404
+
+    return jsonify({
+        'interview_datetime': application.interview_datetime,
+        'meeting_link': application.meeting_link,
+        'feedback': application.feedback,
+
+        'student_name': application.user.username,
+        'student_email': application.user.email,
+        'department': application.user.department,
+        'cgpa': application.user.cgpa
+    }), 200
+
+@app.route('/api/company/application/<int:application_id>/offerletter', methods=['POST'])
+@jwt_required()
+def upload_offer_letter(application_id):
+
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 403
+
+    application = Application.query.get(application_id)
+
+    if not application:
+        return jsonify({'message': 'Application not found'}), 404
+    if application.status != 'Selected':
+        return jsonify({ 'message': 'Offer Letter can only be uploaded for selected students.' }), 400
+    offer_letter = request.files['offer_letter']
+    filename = offer_letter.filename
+    offer_letter.save( os.path.join('static/offerletters', filename) )
+    application.offer_letter = filename
+    db.session.commit()
+    return jsonify({ 'message': 'Offer Letter uploaded successfully' }), 200
 
 @app.route('/api/student/companies', methods=['GET'])
 @jwt_required()
@@ -449,6 +513,8 @@ def student_apply(drive_id):
 
     if student.department != drive.eligible_department:
         return jsonify({'message': 'Your department is not eligible for this drive.'}), 400
+    if student.year < drive.year:
+        return jsonify({'message': 'You are not eligible.'}), 400
     application = Application.query.filter_by(user_id=user_id,drive_id=drive_id).first()
     if application:
         return jsonify({'message': 'Already applied'}), 400
@@ -474,6 +540,31 @@ def upload_resume():
     user.resume = filename
     db.session.commit()
     return jsonify({'message': 'Resume uploaded successfully'}), 200
+
+@app.route('/api/student/applicationhistory', methods=['GET'])
+@jwt_required()
+def application_history():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    applications = Application.query.filter_by(user_id=user_id).all()
+    data = []
+    for application in applications:
+        application_data = {
+            'id': application.id,
+            'company_name': application.drive.company.username,
+            'job_title': application.drive.job_title,
+            'package': application.drive.package,
+            'location': application.drive.location,
+            'status': application.status,
+            'interview_datetime': application.interview_datetime.strftime('%d-%m-%Y %H:%M') if application.interview_datetime else '-',
+            'meeting_link': application.meeting_link if application.meeting_link else '-',
+            'feedback': application.feedback if application.feedback else '-',
+            'offer_letter': application.offer_letter
+        }
+        data.append(application_data)
+    return jsonify(data), 200
+
 @app.route('/api/get-data', methods=['GET'])
 @jwt_required()
 

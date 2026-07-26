@@ -19,12 +19,24 @@
                 <input type="text" id="location" v-model="form.location" required/>
             </div>
             <div>
-                <label>Minimum CGPA:</label>
+                <label for="min_cgpa">Minimum CGPA:</label>
                 <input type="number" step="0.1" v-model.number="form.min_cgpa" required />
             </div>
 
             <div>
-                <label>Eligible Department:</label>
+
+            <label>Minimum Year:</label>
+                <select v-model="form.minimum_year" required>
+                    <option disabled value="">Select Year</option>
+                    <option :value="1">1</option>
+                    <option :value="2">2</option>
+                    <option :value="3">3</option>
+                    <option :value="4">4</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="eligible_department">Eligible Department:</label>
                 <select v-model="form.eligible_department" required>
                     <option disabled value="">Select Department</option>
                     <option>Computer</option>
@@ -40,7 +52,8 @@
                 <input type="datetime-local" v-model="form.deadline" required>
             </div>
             <button type="submit">Create Drive</button>
-        </form>
+
+    </form>
     </div>
 </template>
 
@@ -57,7 +70,9 @@ export default {
             package: 0,
             location: '',
             min_cgpa: 0,
+            min_year: '',
             eligible_department: '',
+            
             deadline: ''
         },
         }
@@ -79,7 +94,9 @@ export default {
                     package: 0,
                     location: '',
                     min_cgpa: 0,
+                    min_year: '',
                     eligible_department: ''
+                    
                 }
                 this.$emit('drive-created')
             } catch (error) {

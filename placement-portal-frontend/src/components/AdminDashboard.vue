@@ -1,7 +1,7 @@
 <template>
   <div>
     <header>
-      <h2>Admin Dashboard</h2>
+      <h3>Admin Dashboard</h3>
       <button @click="logout()">Logout</button>
     </header>
     <nav>               <!-- mske it active-->

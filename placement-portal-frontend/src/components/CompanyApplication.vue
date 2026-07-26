@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h2>Received Applications</h2>
+    <h3>Received Applications</h3>
     <table border="1">
       <thead>
         <tr>
@@ -12,6 +12,10 @@
           <th>Resume</th>
           <th>Status</th>
           <th>Select</th>
+          <th>Interview Date & Time</th>
+          <th>Meeting Link</th>
+          <th>Feedback</th>
+          <th>offer letter</th>
         </tr>
       </thead>
 
@@ -37,7 +41,7 @@
               </button>
               <ul class="dropdown-menu">
                 <li>
-                  <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Shortlisted')">
+                  <button class="dropdown-item" type="button" @click="scheduleInterview(application.id)">
                     Shortlisted
                   </button>
                 </li>
@@ -47,7 +51,6 @@
                     Selected
                   </button>
                 </li>
-
                 <li>
                   <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Rejected')">
                     Rejected
@@ -55,13 +58,24 @@
                 </li>
               </ul>
             </div>
+
+          </td>
+            <td>{{ application.interview_datetime }}</td>
+            <td>{{ application.meeting_link }}</td>
+            <td>{{ application.feedback }}</td>
+          <td>
+
+          </td>
+          <td>
+            <input type="file" accept=".pdf" @change="selectOfferLetter">
+            <button @click="uploadOfferLetter(application)"> Upload </button>
           </td>
         </tr>
       </tbody>
     </table>
     <button @click="goBack"> Go Back </button>
-
   </div>
+
 </template>
 
 <script>
@@ -69,13 +83,12 @@ import axios from 'axios'
 
 export default {
   name: 'CompanyApplications',
-
   data() {
     return {
       application_details: [],
+      offer_letter: null,
     }
   },
-
   methods: {
     async fetchApplicationDetails() {
       const token = localStorage.getItem('token')
@@ -95,9 +108,7 @@ export default {
 
     viewResume(resume) {
       window.open(
-        `http://localhost:5000/static/resumes/${resume}`,
-        '_blank'
-      )
+        `http://localhost:5000/static/resumes/${resume}`, '_blank')
     },
 
     async updateStatus(id, status) {
@@ -114,14 +125,36 @@ export default {
           },
         }
       )
-
       alert('Application status updated successfully')
-
       this.fetchApplicationDetails()
     },
-    goBack() {  this.$router.back()   }
+    scheduleInterview(id) {
+      this.$router.push(`/company/application/${id}/interview`)
+    },
+    selectOfferLetter(event) {
+      this.offer_letter = event.target.files[0]
+    },
+    async uploadOfferLetter(application) {
+      if (application.status != 'Selected') {
+        alert('Offer Letter can only be uploaded for selected students.')
+        return
+      }
+      const token = localStorage.getItem('token')
+      const formData = new FormData()
+      formData.append('offer_letter', this.offer_letter)
+      await axios.post(
+        `http://localhost:5000/api/company/application/${application.id}/offerletter`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+      alert('Offer Letter uploaded successfully')
+    },
+    goBack() { this.$router.push('/company') }
   },
-
   mounted() {
     this.fetchApplicationDetails()
   },

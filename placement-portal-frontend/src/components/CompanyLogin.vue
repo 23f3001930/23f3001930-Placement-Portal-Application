@@ -11,9 +11,10 @@
         <input type="password" id="password" name="password" v-model="form.password" required>
       </div>
       <button type="submit">Login</button>
+      <button @click="goHome"> Back to Home </button>
     </form>
     <a href="#" @click.prevent="$emit('register-here')">register here</a>
-
+    
   </div>
 </template>
 
@@ -40,6 +41,9 @@ export default {
         console.error('Login error:', error)
         alert(error.response.data.message)
       }
+    },
+    goHome() {
+      this.$router.push('/')
     }
   }
 }

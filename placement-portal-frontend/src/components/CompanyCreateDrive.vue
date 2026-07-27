@@ -70,7 +70,7 @@ export default {
             package: 0,
             location: '',
             min_cgpa: 0,
-            min_year: '',
+            min_year: 0,
             eligible_department: '',
             
             deadline: ''
@@ -94,9 +94,9 @@ export default {
                     package: 0,
                     location: '',
                     min_cgpa: 0,
-                    min_year: '',
-                    eligible_department: ''
-                    
+                    min_year: 0,
+                    eligible_department: '',
+                    deadline: ''
                 }
                 this.$emit('drive-created')
             } catch (error) {

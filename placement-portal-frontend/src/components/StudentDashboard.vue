@@ -9,7 +9,10 @@
         Placement History
     </button>
     <h3>Companies</h3>
-
+    <div>
+      <label>Search Companies:</label>
+      <input type="text" v-model="search" placeholder="Search Company, Job Title or Location" >
+    </div>
     <table border="1">
       <thead>
         <tr>
@@ -19,7 +22,7 @@
         </tr>
         </thead>
         <tbody>
-        <tr v-for="company in companies" :key="company.id">
+        <tr v-for="company in filteredCompanies" :key="company.id">
           <td>{{ company.id }}</td>
           <td>{{ company.username }}</td>
 
@@ -68,6 +71,7 @@ export default {
     return {
       companies: [],
       applications: [],
+      search: ''
     }
   },
 
@@ -118,7 +122,14 @@ export default {
       this.$router.push('/student/applicationhistory')
     },
   },
-  
+  computed: {
+    filteredCompanies() {
+      const search = this.search.toLowerCase()
+      return this.companies.filter(company => company.username.toLowerCase().includes(search) ||
+        company.job_title.toLowerCase().includes(search) ||
+        company.location.toLowerCase().includes(search)   )
+    },
+  },
   mounted() {
     this.fetchCompanies()
     this.fetchApplications()

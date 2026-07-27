@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Applications Report</title>
+</head>
+<body>
+
+Hello {{username}},
+<p>Here are your placement applications:</p>
+{% for application in applications %}
+<p>Company : {{application.company}}</p>
+<p>Job Title : {{application.job_title}}</p>
+<p>Status : {{application.status}}</p>
+<hr>
+{% endfor %}
+<p>Total Applications : {{total_applications}}</p>
+</body>
+</html>

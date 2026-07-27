@@ -266,6 +266,7 @@ def create_drive():
 
 @app.route('/api/company/drives', methods=['GET'])   #view all drives in companydashd
 @jwt_required()
+@cache.cached(timeout=60)
 def company_drives():
     if get_jwt().get('role') != 'company':
         return jsonify({'message': 'Company access required'}), 403
@@ -434,24 +435,17 @@ def upload_offer_letter(application_id):
 def student_companies():
     if get_jwt().get('role') != 'student':
         return jsonify({'message': 'Student access required'}), 403
-    users = User.query.filter_by(
-        role='company',
-        status='Approved',
-        blacklist=False
-    ).all()
+    drives = Drive.query.filter_by( approval='Approved', blacklist=False, status='Open').all()
     data = []
-    for user in users:
-        company = Company.query.filter_by(user_id=user.id).first()
-        if company:
-            company_data = {
-                'id': company.id,
-                'username': company.username
+    for drive in drives:
+        company_data = {
+            'id': drive.company.id,
+            'username': drive.company.username,
+            'job_title': drive.job_title,
+            'location': drive.location
             }
-
-            data.append(company_data)
+        data.append(company_data)
     return jsonify(data), 200
-
-
 
 @app.route('/api/student/applications', methods=['GET'])
 @jwt_required()
@@ -513,7 +507,7 @@ def student_apply(drive_id):
 
     if student.department != drive.eligible_department:
         return jsonify({'message': 'Your department is not eligible for this drive.'}), 400
-    if student.year < drive.year:
+    if student.year < drive.min_year:
         return jsonify({'message': 'You are not eligible.'}), 400
     application = Application.query.filter_by(user_id=user_id,drive_id=drive_id).first()
     if application:

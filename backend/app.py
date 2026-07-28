@@ -619,6 +619,17 @@ def admin_applied_students():
         }
         data.append(application_data)
     return jsonify(data), 200
+
+@app.route('/api/export/applications', methods=['GET'])
+@jwt_required()
+def export_applications():
+    user_id = get_jwt_identity()
+    from tasks import export_applications_report
+    export_applications_report.delay(user_id)
+    return jsonify({ 'message': 'Applications report is being generated and will be sent to your email shortly.' }), 200
+
+
+
 if __name__ == '__main__':
     with app.app_context(): 
         db.create_all()

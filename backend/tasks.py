@@ -7,7 +7,7 @@ import smtplib
 from flask import render_template
 from models import User, Company, Drive, Application
 from datetime import datetime, timedelta
-
+import csv
 SERVER_SMTP_HOST = 'localhost'
 SERVER_SMTP_PORT = 1025
 SENDER_ADDRESS='pragatichandra@gmail.com'
@@ -28,7 +28,7 @@ def send_email(to_address,subject,message,content="text",attachment=None):
             part = MIMEBase("application", "octet-stream")
             part.set_payload(a.read())
         encoders.encode_base64(part)
-        part.add_header("Content-Disposition", f"attachment: filename={attachment}")
+        part.add_header("Content-Disposition", f'attachment; filename="{attachment}"')
         msg.attach(part)          
 
     s = smtplib.SMTP(host=SERVER_SMTP_HOST, port=SERVER_SMTP_PORT )
@@ -71,17 +71,23 @@ def send_daily_reminder():
 def export_applications_report(user_id):
     user = User.query.get(user_id)
     applications = Application.query.filter_by(user_id=user_id).all()
-    application_data = []
-    for app in applications:
-        drive = Drive.query.get(app.drive_id)
-        company = Company.query.get(drive.company_id)
-        application_data.append({
-            "company": company.username,
-            "job_title": drive.job_title,
-            "status": app.status })
-    html = render_template( "export.html", applications=application_data, username=user.username, total_applications=len(application_data) )
-    send_email( user.email, "Placement Applications Report", html ,content="html")
-    return "Applications report sent"
-
-                
-            
+    filename = f"applications_{user_id}.csv"
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([
+            "Student ID",
+            "Company Name",
+            "Drive Title",
+            "Application Status",
+            "Date" ])
+        for app in applications:
+            drive = Drive.query.get(app.drive_id)
+            company = Company.query.get(drive.company_id)
+            writer.writerow([
+                user.id,
+                company.username,
+                drive.job_title,
+                app.status,
+                app.applied_date   ])
+    send_email( user.email,"Placement Applications Report", "Please find your applications report attached.", attachment=filename )
+    return "Applications report sent"   

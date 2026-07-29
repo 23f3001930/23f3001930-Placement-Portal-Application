@@ -62,7 +62,7 @@ export default {
       const token = localStorage.getItem('admin_token')
 
       const res = await axios.get(
-        'http://localhost:5000/api/admin/applied-students',
+        'http://localhost:5000/api/admin/appliedstudents',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -74,7 +74,7 @@ export default {
 
       this.applications = res.data || []
 
-    }
+    },
 
   },
 

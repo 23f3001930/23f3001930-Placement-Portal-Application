@@ -32,8 +32,14 @@
         </div>
 
         <div>
-            <label for="year">Year:</label>
-            <input type="number" id="year" name="year" v-model.number="form.year" required>
+            <label>Year:</label>
+                <select v-model="form.year" required>
+                    <option disabled value="">Select Year</option>
+                    <option :value="1">1</option>
+                    <option :value="2">2</option>
+                    <option :value="3">3</option>
+                    <option :value="4">4</option>
+                </select>
         </div>
         <button type="submit">Register</button>
 

@@ -277,7 +277,7 @@ def company_drives():
     drives = Drive.query.filter_by( company_id=company.id, blacklist=False ).all()
     data = []
     for drive in drives:
-        drive_data = {
+        data.append({
             'id': drive.id,
             'job_title': drive.job_title,
             'job_description': drive.job_description,
@@ -290,9 +290,7 @@ def company_drives():
             'deadline': drive.deadline,
             'status': drive.status,
             'approval': drive.approval
-        }
-        data.append(drive_data)
-
+        })
     return jsonify(data), 200
 
 @app.route('/api/update/drive/<int:drive_id>', methods=['PUT'])    #update drive 
@@ -342,7 +340,7 @@ def drive_applications(drive_id):
     applications = Application.query.filter_by(drive_id=drive_id).all()
     data = []
     for application in applications:
-        application_data = {
+        data.append({
             'id': application.id,
             'student_name': application.user.username,
             'student_email': application.user.email,
@@ -354,8 +352,7 @@ def drive_applications(drive_id):
             'interview_datetime': application.interview_datetime,
             'meeting_link': application.meeting_link,
             'feedback': application.feedback
-        }
-        data.append(application_data)
+        })
     return jsonify(data), 200
 
 @app.route('/api/company/application/<int:application_id>/status', methods=['PUT'])
@@ -440,13 +437,12 @@ def student_companies():
     drives = Drive.query.filter_by( approval='Approved', blacklist=False, status='Open').all()
     data = []
     for drive in drives:
-        company_data = {
+        data.append ({
             'id': drive.company.id,
             'username': drive.company.username,
             'job_title': drive.job_title,
             'location': drive.location
-            }
-        data.append(company_data)
+            })
     return jsonify(data), 200
 
 @app.route('/api/student/applications', methods=['GET'])
@@ -458,14 +454,13 @@ def student_applications():
     applications = Application.query.filter_by(user_id=user_id).all()
     data = []
     for application in applications:
-        application_data = {
+        data.append ({
             'id': application.id,
             'job_title': application.drive.job_title,
             'company_name': application.drive.company.username,
             'applied_date': application.applied_date,
             'status': application.status
-        }
-        data.append(application_data)
+        })
     return jsonify(data), 200
 
 @app.route('/api/student/viewdrive/<int:company_id>', methods=['GET'])
@@ -476,7 +471,7 @@ def student_viewdrive(company_id):
     drives = Drive.query.filter_by(company_id=company_id,status='Open',approval='Approved',blacklist=False).all()
     data = []
     for drive in drives:
-        drive_data = {
+        data.append ({
             'id': drive.id,
             'job_title': drive.job_title,
             'job_description': drive.job_description,
@@ -487,8 +482,7 @@ def student_viewdrive(company_id):
             'created_at': drive.created_at,
             'deadline': drive.deadline,
             'status': drive.status
-        }
-        data.append(drive_data)
+        })
     return jsonify(data), 200
 
 @app.route('/api/student/apply/<int:drive_id>', methods=['POST'])
@@ -546,7 +540,7 @@ def application_history():
     applications = Application.query.filter_by(user_id=user_id).all()
     data = []
     for application in applications:
-        application_data = {
+        data.append ({
             'id': application.id,
             'company_name': application.drive.company.username,
             'job_title': application.drive.job_title,
@@ -557,8 +551,7 @@ def application_history():
             'meeting_link': application.meeting_link if application.meeting_link else '-',
             'feedback': application.feedback if application.feedback else '-',
             'offer_letter': application.offer_letter
-        }
-        data.append(application_data)
+        })
     return jsonify(data), 200
 
 @app.route('/api/get-data', methods=['GET'])
@@ -569,14 +562,13 @@ def get_data():
     users = User.query.filter_by(blacklist=False).all()
     data = []
     for user in users:
-        user_data = {
+        data.append( {
             'id': user.id,
             'username': user.username,
             'email': user.email,
             'role': user.role,   
             'status':user.status
-            }
-        data.append(user_data)
+            })
     return jsonify(data)
 
 @app.route('/api/admin/drives', methods=['GET'])
@@ -587,7 +579,7 @@ def admin_drives():
     drives = Drive.query.filter_by(blacklist=False).all()
     data = []
     for drive in drives:
-        drive_data = {
+        data.append( {
             'id': drive.id,
             'company_name': drive.company.username,
             'job_title': drive.job_title,
@@ -597,8 +589,8 @@ def admin_drives():
             'created_at': drive.created_at,
             'deadline': drive.deadline,
             'approval': drive.approval
-        }
-        data.append(drive_data)
+        })
+
     return jsonify(data), 200
 
 @app.route('/api/admin/appliedstudents', methods=['GET'])
@@ -609,7 +601,7 @@ def admin_applied_students():
     applications = Application.query.all()
     data = []
     for application in applications:
-        application_data = {
+        data.append({
             'id': application.id,
             'student_name': application.user.username,
             'company_name': application.drive.company.username,
@@ -618,8 +610,7 @@ def admin_applied_students():
             'location': application.drive.location,
             'deadline': application.drive.deadline.strftime('%d-%m-%Y %I:%M %p'),
             'status': application.status
-        }
-        data.append(application_data)
+        })
     return jsonify(data), 200
 
 @app.route('/api/export/applications', methods=['GET'])
@@ -629,8 +620,6 @@ def export_applications():
     from tasks import export_applications_report
     export_applications_report.delay(user_id)
     return jsonify({ 'message': 'Applications report is being generated and will be sent to your email shortly.' }), 200
-
-
 
 if __name__ == '__main__':
     with app.app_context(): 

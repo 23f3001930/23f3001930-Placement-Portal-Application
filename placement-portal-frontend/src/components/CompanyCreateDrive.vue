@@ -24,7 +24,6 @@
             </div>
 
             <div>
-
             <label>Minimum Year:</label>
                 <select v-model="form.minimum_year" required>
                     <option disabled value="">Select Year</option>

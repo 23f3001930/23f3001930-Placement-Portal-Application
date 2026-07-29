@@ -8,6 +8,7 @@ from flask import render_template
 from models import User, Company, Drive, Application
 from datetime import datetime, timedelta
 import csv
+import os
 SERVER_SMTP_HOST = 'localhost'
 SERVER_SMTP_PORT = 1025
 SENDER_ADDRESS='pragatichandra@gmail.com'
@@ -72,6 +73,7 @@ def export_applications_report(user_id):
     user = User.query.get(user_id)
     applications = Application.query.filter_by(user_id=user_id).all()
     filename = f"applications_{user_id}.csv"
+    filename = os.path.join("static", "studentapplications", filename)
     with open(filename, "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow([
@@ -89,5 +91,6 @@ def export_applications_report(user_id):
                 drive.job_title,
                 app.status,
                 app.applied_date   ])
-    send_email( user.email,"Placement Applications Report", "Please find your applications report attached.", attachment=filename )
-    return "Applications report sent"   
+    
+    send_email( user.email,"Placement applications report", "find your application report attached.", attachment=filename )
+    return "Application report sent"   

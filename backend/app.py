@@ -162,6 +162,8 @@ def blacklist_student(user_id):
 @app.route('/api/company/<int:user_id>/approve', methods=['PUT'])    #approve company login 
 @jwt_required()
 def approve_company(user_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
     user = User.query.get(user_id)
     if not user:
         return jsonify({'message': 'Company not found'}), 404

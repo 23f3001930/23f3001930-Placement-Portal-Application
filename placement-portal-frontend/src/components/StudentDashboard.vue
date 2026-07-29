@@ -125,22 +125,18 @@ export default {
       this.$router.push('/student/applicationhistory')
     },
   },
-  methods: {
-    async exportApplications() {
-        const token = localStorage.getItem("token");
+  async exportApplications() {
+    const token = localStorage.getItem("token");
 
-        await axios.get(
-            "http://localhost:5000/api/export/applications",
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            }
-        );
+    await axios.get("http://localhost:5000/api/export/applications",
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+          }
+    }     );
+    alert("Applications report is being generated and will be sent to your email.");
+    },
 
-        alert("Applications report is being generated and will be sent to your email.");
-    }
-  },
   computed: {
     filteredCompanies() {
       const search = this.search.toLowerCase()

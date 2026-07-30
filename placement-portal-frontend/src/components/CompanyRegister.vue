@@ -43,7 +43,7 @@ import axios from 'axios'
 
 export default {
     name: 'CompanyRegister',
-    emits: ['registered'],
+    emits: ['registered','login-here'],
 
     data() {
         return {
@@ -60,17 +60,16 @@ export default {
     methods: {
         async handleRegister() {
             try {
-                await axios.post(
-                    'http://localhost:5000/api/company/register',
-                    this.form
-                )
+                const response = await axios.post('http://localhost:5000/api/company/register', this.form); 
+                alert(response.data.message);
+                this.$emit('registered')  
 
-                this.$emit('registered')
-
-            } catch (error) {
-                console.error('Registration failed:', error)
+            } 
+            catch (error) {                                                    
+                console.error('Registration failed:', error); 
+                alert(error.response.data.message);
             }
-        }
+        }   
     }
 }
 </script>

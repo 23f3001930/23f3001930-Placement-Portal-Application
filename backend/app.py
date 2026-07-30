@@ -39,8 +39,7 @@ def register():
         status='Approved',
         department=data['department'],
         cgpa=data['cgpa'],
-        year=data['year']
-        )
+        year=data['year']  )
     db.session.add(user)
     db.session.commit()
     return jsonify({'message': 'User registered successfully'}), 200
@@ -48,7 +47,6 @@ def register():
 @app.route('/api/login', methods=['POST'])
 def login():
     data = request.get_json()
-
     user = User.query.filter_by(email=data['email']).first()
 
     if not user or not check_password_hash(user.password, data['password']):

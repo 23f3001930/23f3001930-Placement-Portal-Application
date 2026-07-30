@@ -56,7 +56,7 @@ import axios from 'axios'
 
 export default {
     name: 'StudentRegister',
-    emits:['registered'],
+    emits:['registered','login-here'],
     data() {
         return {
             form : {
@@ -69,16 +69,18 @@ export default {
             }
         }
     },
-    methods: {    //create so function will do the task of get this data email, password .. and send it tobackend       (keep the data with us and send it to backend )  
+    methods: {          
         async handleRegister() {
             try {
-                await axios.post('http://localhost:5000/api/register', this.form) // emit means if you have done registeration you have to tell this to other files as well . -->
-                this.$emit('registered')                                               // other files means userview  48:00 part2 day1--> 
-            } catch (error) {                                                    // userview must know userhas registered now and will see the login page ,   and if the user has login then it userview should know than now it weill be navigated to user dashbaord 
-                console.error('Registration failed:', error);           //child user register and parent userview      between communicstion -->
+                const response = await axios.post('http://localhost:5000/api/register', this.form); 
+                alert(response.data.message);
+                this.$emit('registered')                                               
+            } 
+            catch (error) {                                                    
+                console.error('Registration failed:', error); 
+                alert(error.response.data.message);          
             }
-            
-        }           // how the handle register is connented to the above regitration form ?  on submit we may trigger it <h1>User Registration</h1>   <form @submit.prevent="handleRegister">  -->
+        }         
     }
 }
 </script>

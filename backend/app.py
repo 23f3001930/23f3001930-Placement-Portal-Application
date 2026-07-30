@@ -12,14 +12,14 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False  
 app.config['JWT_SECRET_KEY'] = 'your_jwt_secret_key'
 app.config['CACHE_TYPE'] = 'RedisCache'
-app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/0'  #we have to tell the host where it runs 
+app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/0'  
 
 CORS(app)
-#@cache.memoize(timeout=60) to add to a less freqly route
+
 db.init_app(app)
 
 jwt = JWTManager(app)
-   #caches all have marks anf timeout 60 vaches in any one def gives marks   @cache.cashed(timeout=60)   this where ever the get is there not post
+   
 cache = Cache(app)
 
 
@@ -28,7 +28,7 @@ cache = Cache(app)
 def register():
     data = request.get_json()
     
-    if User.query.filter_by(email=data['email']).first():   #it check if that user is in the database or not 
+    if User.query.filter_by(email=data['email']).first():  
         return jsonify({'message': 'email already exists'}), 400
     
     user = User(
@@ -141,7 +141,7 @@ def company_profile():
         return jsonify({'message': 'Company not found'}), 404
     return jsonify({'username': company.username,'hr_contact': company.hr_contact,'website': company.website}), 200
 
-@app.route('/api/blacklist/student/<int:user_id>', methods=['DELETE'])  #soft delete   student 
+@app.route('/api/blacklist/student/<int:user_id>', methods=['DELETE'])  #soft delete   blacklist student 
 @jwt_required()
 def blacklist_student(user_id):
     if get_jwt().get('role') != 'admin':
@@ -162,12 +162,12 @@ def blacklist_student(user_id):
 def approve_company(user_id):
     if get_jwt().get('role') != 'admin':
         return jsonify({'message': 'Admin access required'}), 403
-    user = User.query.get(user_id)
-    if not user:
+    company = User.query.get(user_id)
+    if not company:
         return jsonify({'message': 'Company not found'}), 404
-    if user.role != 'company':
+    if company.role != 'company':
         return jsonify({'message': 'Invalid company account'}), 400
-    user.status = 'Approved'
+    company.status = 'Approved'
     db.session.commit()
     return jsonify({'message': 'Company approved successfully'}), 200
 @app.route('/api/company/<int:user_id>/reject', methods=['PUT'])
@@ -178,6 +178,8 @@ def reject_company(user_id):
     company = User.query.get(user_id)
     if not company:
         return jsonify({'message': 'Company not found'}), 404
+    if company.role != 'company':
+        return jsonify({'message': 'Invalid company account'}), 400
     company.status = 'Rejected'
     db.session.commit()
     return jsonify({'message': 'Company rejected successfully'}), 200
@@ -245,6 +247,9 @@ def create_drive():
     company = Company.query.filter_by(user_id=user_id).first()
     if not company:
         return jsonify({'message': 'Company not found'}), 404
+    drive = Drive.query.filter_by(company_id=company.id, job_title=data['job_title'], status='Open' ).first()
+    if drive:
+        return jsonify({'message': 'Drive already created'}), 400
     drive = Drive(
         company_id=company.id,
         job_title=data['job_title'],

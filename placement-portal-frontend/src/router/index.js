@@ -16,7 +16,7 @@ const routes = [
   { path: '/company/application/:id/interview', component: CompanyShortlisted},
   { path: '/student/company/:id',component: StudentDrive },
   { path: '/student/applicationhistory', component: StudentApplicationHistory},
-  { path: '/:pathMatch(.*)*', redirect: '/' }  // it means whatevr path you are in come back to the same place (chatgpt)
+  { path: '/:pathMatch(.*)*', redirect: '/' }  // it means whatevr path you are in come back to the same place 
 ]
 
 const router = createRouter({

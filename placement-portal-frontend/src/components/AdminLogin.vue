@@ -31,11 +31,11 @@ export default {
   methods: {
     async handleLogin() {
       try {
-        const response = await axios.post('http://localhost:5000/api/admin/login', this.form) //this form will get the data 
-        console.log('Admin Login response:', response.data)   //console we can show the data here 
-        localStorage.setItem('admin_token', response.data.data.access_token)   //imp token will be used in checking dashboard side and other 
-        this.$emit('logged-in')                         //so we will keep it in local storage or session storage     . set item and then  name will be admin_token  
-      } catch (error) {                                   // then set it to access_token
+        const response = await axios.post('http://localhost:5000/api/admin/login', this.form)  
+        console.log('Admin Login response:', response.data) 
+        localStorage.setItem('admin_token', response.data.data.access_token)   
+        this.$emit('logged-in')                         
+      } catch (error) {                                  
         console.error('Admin Login error:', error)
         alert(error.response.data.message)
       }

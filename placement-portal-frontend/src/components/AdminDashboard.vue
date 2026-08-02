@@ -4,7 +4,7 @@
       <h3>Admin Dashboard</h3>
       <button @click="logout()">Logout</button>
     </header>
-    <nav>               <!-- mske it active-->
+    <nav>              
 
       <button @click="activeTab = 'users'" :class="{ active: activeTab === 'users' }">Users</button>
       <button @click="activeTab = 'appliedStudents'" :class="{ active: activeTab === 'appliedStudents' }"> Applied Student </button>
@@ -28,7 +28,6 @@ export default {
   data() {
     return {
       activeTab: 'users',
-      // Add any necessary data properties here
     }
   },
   methods: {

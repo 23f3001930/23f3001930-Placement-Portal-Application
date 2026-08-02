@@ -334,8 +334,7 @@ export default {
     },
     filteredStudents() {
       const search = this.searchStudent.toLowerCase()
-      return this.users.filter(user =>
-        user.role === 'student' &&
+      return this.users.filter(user => user.role === 'student' &&
         ( user.username.toLowerCase().includes(this.searchStudent.toLowerCase()) ||
           user.email.toLowerCase().includes(this.searchStudent.toLowerCase())  )
       )
@@ -343,8 +342,7 @@ export default {
 
     filteredCompanies() {
       const search = this.searchCompany.toLowerCase()
-      return this.users.filter(user =>
-        user.role === 'company' &&
+      return this.users.filter(user => user.role === 'company' &&
         (user.username.toLowerCase().includes(this.searchCompany.toLowerCase()) ||
           user.email.toLowerCase().includes(this.searchCompany.toLowerCase()) )
       )

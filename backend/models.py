@@ -32,8 +32,7 @@ class Drive(db.Model):
     job_description = db.Column(db.String(500), nullable=False)
     package = db.Column(db.Float, nullable=False)
     location = db.Column(db.String(100), nullable=False)
-    status = db.Column(db.String(20), default='Open', nullable=False) # Drive lifecycle
-    #Pending, Complete
+    status = db.Column(db.String(20), default='Open', nullable=False) # Drive lifecycle   #Pending, Complete
     min_cgpa = db.Column(db.Float, nullable=False)
     eligible_department = db.Column(db.String(100), nullable=False)
     min_year = db.Column(db.Integer, nullable=False)

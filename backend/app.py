@@ -148,14 +148,26 @@ def blacklist_student(user_id):
         return jsonify({'message': 'Admin access required'}), 403
 
     student = User.query.get(user_id)
+
     if not student or student.blacklist:
         return jsonify({'message': 'Student not found'}), 404
-
     student.blacklist = True
     db.session.commit()
 
     return jsonify({'message': 'Student blacklisted successfully'}), 200
+@app.route('/api/unblacklist/student/<int:user_id>', methods=['PUT'])
+@jwt_required()
+def unblacklist_student(user_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
 
+    student = User.query.get(user_id)
+    if not student:
+        return jsonify({'message': 'Student not found'}), 404
+
+    student.blacklist = False
+    db.session.commit()
+    return jsonify({'message': 'Student unblacklisted successfully'}), 200
 
 @app.route('/api/company/<int:user_id>/approve', methods=['PUT'])    #approve company login 
 @jwt_required()
@@ -200,18 +212,46 @@ def blacklist_company(user_id):
 
     return jsonify({'message': 'Company blacklisted successfully'}), 200
 
+@app.route('/api/unblacklist/company/<int:user_id>', methods=['PUT'])
+@jwt_required()
+def unblacklist_company(user_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+
+    company = User.query.get(user_id)
+    if not company:
+        return jsonify({'message': 'Company not found'}), 404
+
+    company.blacklist = False
+    db.session.commit()
+    return jsonify({'message': 'Company unblacklisted successfully'}), 200
+
 @app.route('/api/blacklist/drive/<int:drive_id>', methods=['DELETE'])
 @jwt_required()
 def blacklist_drive(drive_id):
     if get_jwt().get('role') != 'admin':
         return jsonify({'message': 'Admin access required'}), 403
     drive = Drive.query.get(drive_id)
+
     if not drive or drive.blacklist:
         return jsonify({'message': 'Drive not found'}), 404
     drive.blacklist = True
     db.session.commit()
     return jsonify({'message': 'Drive blacklisted successfully'}), 200
 
+@app.route('/api/unblacklist/drive/<int:drive_id>', methods=['PUT'])
+@jwt_required()
+def unblacklist_drive(drive_id):
+    if get_jwt().get('role') != 'admin':
+        return jsonify({'message': 'Admin access required'}), 403
+    drive = Drive.query.get(drive_id)
+
+    if not drive:
+        return jsonify({'message': 'Drive not found'}), 404
+
+    drive.blacklist = False
+    db.session.commit()
+    return jsonify({'message': 'Drive unblacklisted successfully'}), 200
 
 @app.route('/api/drive/<int:drive_id>/approve', methods=['PUT'])
 @jwt_required()

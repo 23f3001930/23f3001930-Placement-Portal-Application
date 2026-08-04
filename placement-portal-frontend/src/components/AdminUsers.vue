@@ -211,6 +211,19 @@ export default {
 
       this.fetchUserDetails()
     },
+    async unblacklistStudent(id) {
+      const token = localStorage.getItem('admin_token')
+      await axios.put(
+        `http://localhost:5000/api/unblacklist/student/${id}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+      this.fetchUserDetails()
+    },
     async approveCompany(id) {
       const token = localStorage.getItem('admin_token')
 
@@ -254,9 +267,22 @@ export default {
           },
         }
       )
-
       this.fetchUserDetails()
     },
+    async unblacklistCompany(id) {
+      const token = localStorage.getItem('admin_token')
+      await axios.put(
+        `http://localhost:5000/api/unblacklist/company/${id}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+      this.fetchUserDetails()
+    },
+
     async fetchDriveDetails() {
       const token = localStorage.getItem('admin_token')
 
@@ -315,8 +341,22 @@ export default {
       )
 
       this.fetchDriveDetails()
-    }
+    },
+    async unblacklistDrive(id) {
+      const token = localStorage.getItem('admin_token')
 
+      await axios.put(
+        `http://localhost:5000/api/unblacklist/drive/${id}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      this.fetchDriveDetails()
+    }
 
   },
 

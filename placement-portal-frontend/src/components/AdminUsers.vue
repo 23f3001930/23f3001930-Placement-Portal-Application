@@ -24,8 +24,11 @@
         <td>{{ user.role }}</td>
 
         <td>
-          <button @click="blacklistStudent(user.id)">
+          <button v-if="!user.blacklist" @click="blacklistStudent(user.id)">
             Blacklist
+          </button>
+          <button v-else @click="unblacklistStudent(user.id)">
+            Unblacklist
           </button>
         </td>
       </tr>
@@ -89,8 +92,11 @@
           </span>
         </td>
         <td>
-          <button @click="blacklistCompany(user.id)">
+          <button v-if="!user.blacklist" @click="blacklistCompany(user.id)">
             Blacklist
+          </button>
+          <button v-else @click="unblacklistCompany(user.id)">
+            Unblacklist
           </button>
         </td>
       </tr>
@@ -163,8 +169,11 @@
         </td>
 
         <td>
-          <button @click="blacklistDrive(drive.id)">
+          <button v-if="!drive.blacklist" @click="blacklistDrive(drive.id)">
             Blacklist
+          </button>
+          <button v-else @click="unblacklistDrive(drive.id)">
+            Unblacklist
           </button>
         </td>
       </tr>

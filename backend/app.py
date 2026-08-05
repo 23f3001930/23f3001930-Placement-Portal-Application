@@ -24,7 +24,7 @@ cache = Cache(app)
 
 
 
-@app.route('/api/register', methods=['POST'])
+@app.route('/api/register', methods=['POST'])  #student register 
 def register():
     data = request.get_json()
     
@@ -44,25 +44,17 @@ def register():
     db.session.commit()
     return jsonify({'message': 'User registered successfully'}), 200
  
-@app.route('/api/login', methods=['POST'])
+@app.route('/api/login', methods=['POST'])  #student login
 def login():
     data = request.get_json()
     user = User.query.filter_by(email=data['email']).first()
-
     if not user or not check_password_hash(user.password, data['password']):
         return jsonify({'message': 'Invalid email or password'}), 401
-
     if user.role != 'student':
         return jsonify({'message': 'Invalid student account'}), 401
-
     if user.blacklist:
         return jsonify({'message': 'Student has been blacklisted'}), 401
-
-    access_token = create_access_token(
-        identity=user.id,
-        additional_claims={'role': user.role}
-    )
-
+    access_token = create_access_token( identity=user.id, additional_claims={'role': user.role} )
     return jsonify({
         'message': 'Login successful',
         'data': {
@@ -73,7 +65,7 @@ def login():
         }
     }), 200
 
-@app.route('/api/company/register', methods=['POST'])   #companyreg
+@app.route('/api/company/register', methods=['POST'])   #company register
 def company_register():
     data = request.get_json()
     if User.query.filter_by(email=data['email']).first():
@@ -94,15 +86,12 @@ def company_register():
         user_id=user.id,
         username=data['username'],
         hr_contact=data['hr_contact'],
-        website=data['website']
-    )
-
+        website=data['website']  )
     db.session.add(company)
     db.session.commit()
-
     return jsonify({'message': 'Company registered successfully'}), 201
 
-@app.route('/api/company/login', methods=['POST'])  #companylogin
+@app.route('/api/company/login', methods=['POST'])  #company login
 def company_login():
     data = request.get_json()
     user = User.query.filter_by(email=data['email']).first()
@@ -119,7 +108,7 @@ def company_login():
         access_token = create_access_token(identity=user.id,additional_claims={'role': user.role})
         return jsonify({'message': 'Company login successful','data': {'username': user.username,'email': user.email,'role': user.role,'access_token': access_token}}), 200
     
-@app.route('/api/admin/login', methods=['POST']) #adminlogin
+@app.route('/api/admin/login', methods=['POST']) #admin login
 def admin_login():
     data = request.get_json()
     user = User.query.filter_by(email=data['email']).first()
@@ -130,7 +119,7 @@ def admin_login():
         return jsonify({'message': 'Invalid admin account'}), 401
 
 
-@app.route('/api/company/profile', methods = ['GET'])
+@app.route('/api/company/profile', methods = ['GET'])   #company dashboard
 @jwt_required()
 def company_profile():
     if get_jwt().get('role') != 'company':
@@ -148,7 +137,6 @@ def blacklist_student(user_id):
         return jsonify({'message': 'Admin access required'}), 403
 
     student = User.query.get(user_id)
-
     if not student or student.blacklist:
         return jsonify({'message': 'Student not found'}), 404
     student.blacklist = True
@@ -574,7 +562,7 @@ def upload_resume():
     db.session.commit()
     return jsonify({'message': 'Resume uploaded successfully'}), 200
 
-@app.route('/api/student/applicationhistory', methods=['GET'])
+@app.route('/api/student/applicationhistory', methods=['GET'])    
 @jwt_required()
 def application_history():
     if get_jwt().get('role') != 'student':
@@ -597,12 +585,10 @@ def application_history():
         })
     return jsonify(data), 200
 
-@app.route('/api/get-data', methods=['GET'])
+@app.route('/api/get-data', methods=['GET'])  #admin table Student and Company data all
 @jwt_required()
-
 def get_data():
-    
-    users = User.query.filter_by(blacklist=False).all()
+    users = User.query.all()
     data = []
     for user in users:
         data.append( {
@@ -610,16 +596,17 @@ def get_data():
             'username': user.username,
             'email': user.email,
             'role': user.role,   
-            'status':user.status
+            'status':user.status,
+            'blacklist': user.blacklist
             })
     return jsonify(data)
 
-@app.route('/api/admin/drives', methods=['GET'])
+@app.route('/api/admin/drives', methods=['GET'])   #admin table drvie data all
 @jwt_required()
 def admin_drives():
     if get_jwt().get('role') != 'admin':
         return jsonify({'message': 'Admin access required'}), 403
-    drives = Drive.query.filter_by(blacklist=False).all()
+    drives = Drive.query.all()
     data = []
     for drive in drives:
         data.append( {
@@ -631,7 +618,8 @@ def admin_drives():
             'status': drive.status,
             'created_at': drive.created_at,
             'deadline': drive.deadline,
-            'approval': drive.approval
+            'approval': drive.approval,
+            'blacklist': drive.blacklist
         })
 
     return jsonify(data), 200

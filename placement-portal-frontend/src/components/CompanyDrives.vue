@@ -57,7 +57,7 @@
         </div>
         <div>
           <label>Package:</label>
-          <input type="number" v-model.number="selectedDrive.package" required>
+          <input type="number" step="0.1" v-model.number="selectedDrive.package" required>
         </div>
         <div>
           <label>Location:</label>

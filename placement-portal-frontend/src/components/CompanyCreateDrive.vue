@@ -12,7 +12,7 @@
             </div>
             <div>
                 <label for="package">Package:</label>
-                <input type="number" id="package" v-model.number="form.package" required/>
+                <input type="number" step="0.01" id="package" v-model.number="form.package" required/>
             </div>
             <div>
                 <label for="location">Location:</label>
@@ -25,7 +25,7 @@
 
             <div>
             <label>Minimum Year:</label>
-                <select v-model="form.minimum_year" required>
+                <select v-model="form.min_year" required>
                     <option disabled value="">Select Year</option>
                     <option :value="1">1</option>
                     <option :value="2">2</option>

@@ -11,6 +11,9 @@
     <button @click="exportApplications">
       Export Applications
     </button>
+    <button @click="editProfile">
+      Edit Profile
+    </button>
     <h3>Companies</h3>
     <div>
       <label>Search Companies:</label>
@@ -135,6 +138,9 @@ export default {
       }     );
       alert("Applications report is being generated and will be sent to your email.");
       },
+    editProfile() {
+      this.$router.push('/student/editprofile')
+    }
   },
 
 

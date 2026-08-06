@@ -19,7 +19,7 @@ import CompanyDashboard from '@/components/CompanyDashboard.vue';
 import CompanyLogin from '../components/CompanyLogin.vue'
 import CompanyRegister from '../components/CompanyRegister.vue'
 import CompanyApplication from '../components/CompanyApplication.vue'
-import CompanyShortlisted from '../components/CompanyShortlisted.vue'
+import CompanyInterview from '../components/CompanyInterview.vue'
 export default {
   name: 'CompanyView',
   components: {
@@ -27,7 +27,7 @@ export default {
     CompanyDashboard,
     CompanyRegister,
     CompanyApplication,
-    CompanyShortlisted,
+    CompanyInterview,
   },
   data () {
     return {

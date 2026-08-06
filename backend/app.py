@@ -363,7 +363,7 @@ def complete_drive(drive_id):
     return jsonify({'message': 'Drive completed successfully'}), 200
 
 
-@app.route('/api/drive/<int:drive_id>/applications', methods=['GET'])
+@app.route('/api/drive/<int:drive_id>/applications', methods=['GET'])        #company  interview details 
 @jwt_required()
 def drive_applications(drive_id):
     if get_jwt().get('role') != 'company':
@@ -651,6 +651,37 @@ def export_applications():
     from tasks import export_applications_report
     export_applications_report.delay(user_id)
     return jsonify({ 'message': 'Applications report is being generated and will be sent to your email shortly.' }), 200
+
+@app.route('/api/student/profile', methods=['GET'])
+@jwt_required()
+def student_editprofile():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    student = User.query.get(user_id)
+    return jsonify({
+        'username': student.username,
+        'email': student.email,
+        'department': student.department,
+        'cgpa': student.cgpa,
+        'year': student.year
+    }), 200
+
+@app.route('/api/student/editprofile', methods=['PUT'])
+@jwt_required()
+def student_edit_profile():
+    if get_jwt().get('role') != 'student':
+        return jsonify({'message': 'Student access required'}), 403
+    user_id = get_jwt_identity()
+    student = User.query.get(user_id)
+    data = request.get_json()
+    student.username = data['username']
+    student.email = data['email']
+    student.department = data['department']
+    student.cgpa = data['cgpa']
+    student.year = data['year']
+    db.session.commit()
+    return jsonify({'message': 'Profile updated successfully'}), 200
 
 if __name__ == '__main__':
     with app.app_context(): 

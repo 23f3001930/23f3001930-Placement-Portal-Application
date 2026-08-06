@@ -1,3 +1,68 @@
+Terminal 1
+
+cd placement-portal-frontend    
+npm install
+npm run build
+npm run dev
+
+
+ Terminal 2
+
+cd backend
+wsl -d Ubuntu
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements-working.txt
+python app.py
+
+Terminal 3 (mailhog)
+cd backend
+wsl -d Ubuntu
+sudo apt update
+12345
+sudo apt install -y golang-go
+go install github.com/mailhog/MailHog@latest 
+~/go/bin/MailHog
+
+Terminal 4 worker
+cd backend
+wsl -d Ubuntu
+python -m celery -A celery_worker.celery_app worker --loglevel=info
+
+
+Terminal 5 beat
+cd backend
+wsl -d Ubuntu
+python -m celery -A celery_worker.celery_app beat --loglevel=info
+
+Terminal 6 redis wsl
+
+sudo apt update
+12345
+sudo apt install -y redis-server 
+redis-server
+
+
+if daily has error check the date in wsl 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # placement-portal-frontend
 
 This template should help get you started developing with Vue 3 in Vite.

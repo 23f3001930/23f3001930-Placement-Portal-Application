@@ -1,6 +1,7 @@
 blinker==1.9.0
 click==8.4.1
 Flask==2.3.3
+Flask-Caching==2.3.1
 flask-cors==6.0.5
 Flask-JWT-Extended==4.7.1
 Flask-SQLAlchemy==3.1.1
@@ -9,6 +10,13 @@ itsdangerous==2.2.0
 Jinja2==3.1.6
 MarkupSafe==3.0.3
 PyJWT==2.6.0
+redis==6.4.0
 SQLAlchemy==2.0.51
 typing_extensions==4.15.0
 Werkzeug==3.1.8
+celery==5.5.3
+billiard==4.2.1
+kombu==5.5.4
+vine==5.1.0
+amqp==5.3.1
+eventlet==0.40.3

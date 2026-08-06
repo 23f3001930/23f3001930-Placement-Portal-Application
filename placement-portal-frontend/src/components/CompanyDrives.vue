@@ -1,8 +1,6 @@
 <template>
   <div>
-
     <h3>Open Drives</h3>
-
     <table border="1">
       <thead>
         <tr>
@@ -53,27 +51,22 @@
           <label>Job Title:</label>
           <input type="text" v-model="selectedDrive.job_title" required>
         </div>
-
         <div>
           <label>Job Description:</label>
           <input type="text" v-model="selectedDrive.job_description" required>
         </div>
-
         <div>
           <label>Package:</label>
           <input type="number" v-model.number="selectedDrive.package" required>
         </div>
-
         <div>
           <label>Location:</label>
           <input type="text" v-model="selectedDrive.location" required>
         </div>
-
         <div>
           <label>Minimum CGPA:</label>
           <input type="number" step="0.1" v-model.number="selectedDrive.min_cgpa" required>
         </div>
-
         <div>
           <label>Eligible Department:</label>
           <select v-model="selectedDrive.eligible_department" required>
@@ -90,16 +83,13 @@
           <label>Application Deadline:</label>
           <input type="datetime-local" v-model="selectedDrive.deadline" required>
         </div>
-
         <button type="submit">Update Drive</button>
-
       </form>
     </div>
 
     <br>
 
     <h3>Closed Drives</h3>
-
     <table border="1">
       <thead>
       <tr>
@@ -135,7 +125,6 @@
 
 <script>
 import axios from 'axios'
-
 export default {
   name: 'CompanyDrives',
 
@@ -194,8 +183,7 @@ export default {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
-      )
+        }  )
 
       this.fetchDrives()
     },

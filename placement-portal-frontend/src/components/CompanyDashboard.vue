@@ -35,7 +35,7 @@ import axios from 'axios'
 import CompanyDrives from '../components/CompanyDrives.vue'
 import CompanyCreateDrive from '../components/CompanyCreateDrive.vue'
 import CompanyApplication from '../components/CompanyApplication.vue'
-import CompanyShortlisted from '../components/CompanyShortlisted.vue'
+import CompanyInterview from '../components/CompanyInterview.vue'
 export default{
   name:'CompanyDashboard',
 
@@ -43,7 +43,7 @@ export default{
     CompanyDrives,
     CompanyCreateDrive,
     CompanyApplication,
-    CompanyShortlisted,
+    CompanyInterview
   },   
 
   data(){

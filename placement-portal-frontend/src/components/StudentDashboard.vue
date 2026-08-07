@@ -19,7 +19,7 @@
       <label>Search Companies:</label>
       <input type="text" v-model="search" placeholder="Search Company, Job Title or Location" >
     </div>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
         <tr>
           <th>ID</th>
@@ -45,7 +45,7 @@
 
     <h3>Applied Drives</h3>
 
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
         <tr>
           <th>ID</th>

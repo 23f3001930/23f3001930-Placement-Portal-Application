@@ -1,7 +1,7 @@
 <template>
     <div>
         <h2>Placement History</h2>
-        <table border="1">
+        <table class="table table-bordered">
             <thead>
                 <tr>
                     <th>Company</th>

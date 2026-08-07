@@ -4,7 +4,7 @@
     <div v-if="!selectedDrive">
       <h3>Current Drives</h3>
 
-      <table border="1">
+      <table class="table table-bordered">
         <thead>
           <tr>
             <th>ID</th>

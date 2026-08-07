@@ -44,11 +44,11 @@ redis-server
 
 
 if daily has error check the date in wsl 
+date
 
+npm list bootstrap
 
-
-
-
+npm install bootstrap  if not install 
 
 
 

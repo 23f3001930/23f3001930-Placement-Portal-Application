@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>Open Drives</h3>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
         <tr>
           <th>ID</th>
@@ -90,7 +90,7 @@
     <br>
 
     <h3>Closed Drives</h3>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
       <tr>
         <th>ID</th>

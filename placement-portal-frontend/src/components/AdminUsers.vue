@@ -6,7 +6,7 @@
       <input type="text" v-model="searchStudent" placeholder="Search by username, email ">
     </div>
     <h4>Students</h4>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
       <tr>
         <th>ID</th>
@@ -43,7 +43,7 @@
       <input type="text" v-model="searchCompany" placeholder="Search by username or email">
     </div>
     <h4>Companies</h4>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
       <tr>
         <th>ID</th>
@@ -108,7 +108,7 @@
       <input type="text" v-model="searchDrive" placeholder="Search by company, job title or location">
     </div>
     <h4>Drives</h4>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
       <tr>
         <th>ID</th>

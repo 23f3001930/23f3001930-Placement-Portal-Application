@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>Applied Students</h3>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
         <tr>
           <th>ID</th>

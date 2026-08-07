@@ -1,7 +1,7 @@
 <template>
   <div>
     <h3>Received Applications</h3>
-    <table border="1">
+    <table class="table table-bordered">
       <thead>
         <tr>
           <th>Student Name</th>
@@ -94,7 +94,7 @@ export default {
       const token = localStorage.getItem('token')
       const drive_id = this.$route.params.id
 
-      const res = await axios.get(
+      const response = await axios.get(
         `http://localhost:5000/api/drive/${drive_id}/applications`,
         {
           headers: {
@@ -102,8 +102,7 @@ export default {
           },
         }
       )
-
-      this.application_details = res.data
+      this.application_details = response.data
     },
 
     viewResume(resume) {

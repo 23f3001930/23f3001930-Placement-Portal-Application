@@ -81,6 +81,5 @@ export default {
     mounted() {
         this.fetchInterview()
     }
-    
 }
 </script>

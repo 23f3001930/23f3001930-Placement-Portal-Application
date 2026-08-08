@@ -641,7 +641,7 @@ def admin_applied_students():
             'job_title': application.drive.job_title,
             'package': application.drive.package,
             'location': application.drive.location,
-            'deadline': application.drive.deadline.strftime('%d-%m-%Y %I:%M %p'),
+            'deadline': application.drive.deadline,
             'status': application.status
         })
     return jsonify(data), 200

@@ -16,11 +16,15 @@ celery_app.conf.timezone = 'Asia/Kolkata'
 celery_app.conf.beat_schedule = {
     'monthly-user-report': {
         'task': 'tasks.send_monthly_report',  
-        'schedule': crontab(hour=17, minute=20, day_of_month=6),
+        'schedule': crontab(hour=13, minute=24, day_of_month=8),
     },
     'daily-reminder':{
         'task': 'tasks.send_daily_reminder',
-        'schedule': crontab(hour=17, minute=21),
+        'schedule': crontab(hour=13, minute=35),
+    },
+    'interview-reminder': {
+    'task': 'tasks.send_interview_reminder',
+    'schedule': crontab(hour=13, minute=39),
     },
 }   
             

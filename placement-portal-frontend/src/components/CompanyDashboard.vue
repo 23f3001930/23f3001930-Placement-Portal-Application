@@ -19,6 +19,9 @@
         :class="{ active: activeTab==='createDrive' }">
         Create Drive
       </button>
+      <button @click="exportCompanyApplications">
+        Export Applications
+      </button>
     </nav>
 
     <main>
@@ -69,6 +72,17 @@ methods: {
 
       this.hr_contact = res.data.hr_contact
       this.website = res.data.website
+    },
+    async exportCompanyApplications() {
+      const token = localStorage.getItem("token");
+      await axios.get("http://localhost:5000/api/export/company/applications",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+      alert("Applications report is being generated and will be sent to your email.");
     },
     logout(){
       localStorage.removeItem('token')

@@ -69,6 +69,17 @@ def send_daily_reminder():
     return "Daily reminders sent"  
 
 @celery_app.task
+def send_interview_reminder():
+    tomorrow = (datetime.now() + timedelta(days=1)).date()
+    applications = Application.query.all()
+    for application in applications:
+        if application.interview_datetime:
+            if application.interview_datetime.date() == tomorrow:
+                user = User.query.get(application.user_id)
+                send_email(user.email, "Interview Reminder", f"Dear {user.username}, your interview for {application.drive.job_title} is tomorrow."  )
+    return "Interview reminders sent"
+
+@celery_app.task
 def export_applications_report(user_id):
     user = User.query.get(user_id)
     applications = Application.query.filter_by(user_id=user_id).all()
@@ -94,3 +105,35 @@ def export_applications_report(user_id):
     
     send_email( user.email,"Placement applications report", "find your application report attached.", attachment=filename )
     return "Application report sent"   
+
+@celery_app.task
+def export_company_applications_report(company_id):
+    company = Company.query.get(company_id)
+    user = User.query.get(company.user_id)
+    drives = Drive.query.filter_by(company_id=company_id).all()
+    filename = f"company_applications_{company_id}.csv"
+    filename = os.path.join("static", "companyapplications", filename)
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([
+            "Company Name",
+            "Drive Title",
+            "Student Name",
+            "Student Email",
+            "Application Status",
+            "Date" ])
+        for drive in drives:
+            applications = Application.query.filter_by(
+                drive_id=drive.id
+            ).all()
+            for app in applications:
+                student = User.query.get(app.user_id)
+                writer.writerow([
+                    company.username,
+                    drive.job_title,
+                    student.username,
+                    student.email,
+                    app.status,
+                    app.applied_date ])
+    send_email( user.email, "Company applications report",  "Find your application report attached.",attachment=filename)
+    return "Company application report sent"

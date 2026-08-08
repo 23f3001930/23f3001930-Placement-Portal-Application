@@ -652,6 +652,17 @@ def export_applications():
     export_applications_report.delay(user_id)
     return jsonify({ 'message': 'Applications report is being generated and will be sent to your email shortly.' }), 200
 
+@app.route('/api/export/company/applications', methods=['GET'])
+@jwt_required()
+def export_company_applications():
+    user_id = get_jwt_identity()
+    company = Company.query.filter_by(user_id=user_id).first()
+    if not company:
+        return jsonify({'message': 'Company not found'}), 404
+    from tasks import export_company_applications_report
+    export_company_applications_report.delay(company.id)
+    return jsonify({ 'message': 'Company applications report is being generated and will be sent to your email shortly.'}), 200
+
 @app.route('/api/student/profile', methods=['GET'])
 @jwt_required()
 def student_editprofile():

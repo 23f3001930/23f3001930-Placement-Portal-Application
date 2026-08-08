@@ -133,7 +133,6 @@ export default {
     },
     async exportApplications() {
       const token = localStorage.getItem("token");
-
       await axios.get("http://localhost:5000/api/export/applications",
       {
         headers: {

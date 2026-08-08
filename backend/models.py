@@ -51,3 +51,4 @@ class Application(db.Model):
     feedback = db.Column(db.Text)
     offer_letter = db.Column(db.String(255))
     status = db.Column(db.String(20),default='Applied',nullable=False)   # Applied, Shortlisted, Rejected, Selected
+

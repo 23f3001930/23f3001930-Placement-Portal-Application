@@ -382,7 +382,8 @@ def drive_applications(drive_id):
             'status': application.status,
             'interview_datetime': application.interview_datetime,
             'meeting_link': application.meeting_link,
-            'feedback': application.feedback
+            'feedback': application.feedback,
+            'offer_letter': application.offer_letter
         })
     return jsonify(data), 200
 
@@ -397,9 +398,7 @@ def update_application_status(application_id):
         return jsonify({'message': 'Application not found'}), 404
     application.status = data['status']
     db.session.commit()
-    return jsonify({
-        'message': 'Application status updated successfully'
-    }), 200
+    return jsonify({'message': 'Application status updated successfully' }), 200
 
 @app.route('/api/company/application/<int:application_id>/interview', methods=['PUT'])
 @jwt_required()
@@ -451,8 +450,8 @@ def upload_offer_letter(application_id):
 
     if not application:
         return jsonify({'message': 'Application not found'}), 404
-    if application.status != 'Selected':
-        return jsonify({ 'message': 'Offer Letter can only be uploaded for selected students.' }), 400
+    if application.status != 'Offer':
+        return jsonify({ 'message': 'Offer Letter can only be uploaded for application status is Offer.' }), 400
     offer_letter = request.files['offer_letter']
     filename = offer_letter.filename
     offer_letter.save( os.path.join('static/offerletters', filename) )
@@ -490,6 +489,9 @@ def student_applications():
             'job_title': application.drive.job_title,
             'company_name': application.drive.company.username,
             'applied_date': application.applied_date,
+            'interview_datetime': application.interview_datetime,
+            'meeting_link': application.meeting_link,
+            'feedback': application.feedback,
             'status': application.status
         })
     return jsonify(data), 200

@@ -54,6 +54,7 @@
           <th>Date</th>
           <th>Interview Date & Time</th>
           <th>Meeting Link</th>
+          <th>Feedback</th>
           <th>Status</th>
         </tr>
         <tr v-for="application in applications" :key="application.id">
@@ -63,6 +64,7 @@
           <td>{{ application.applied_date }}</td>
           <td>{{ application.interview_datetime }}</td>
           <td>{{ application.meeting_link  }}</td>
+          <td>{{ application.feedback }}</td>
           <td>{{ application.status }}</td>
         </tr> 
         </thead>

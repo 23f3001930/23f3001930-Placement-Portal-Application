@@ -52,6 +52,12 @@
                   </button>
                 </li>
                 <li>
+                  <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Offer')">
+                    Offer
+                  </button>
+                </li>
+
+                <li>
                   <button class="dropdown-item" type="button" @click="updateStatus(application.id, 'Rejected')">
                     Rejected
                   </button>
@@ -63,9 +69,13 @@
             <td>{{ application.interview_datetime }}</td>
             <td>{{ application.meeting_link }}</td>
             <td>{{ application.feedback }}</td>
-          <td>
 
+          <td>
+            <button v-if="application.offer_letter" @click="viewOfferLetter(application.offer_letter)">
+              View Offer Letter
+            </button>
           </td>
+
           <td>
             <input type="file" accept=".pdf" @change="selectOfferLetter">
             <button @click="uploadOfferLetter(application)"> Upload </button>
@@ -130,11 +140,15 @@ export default {
     scheduleInterview(id) {
       this.$router.push(`/company/application/${id}/interview`)
     },
+    viewOfferLetter(offer_letter) {
+      window.open(`http://localhost:5000/static/offerletters/${offer_letter}`, '_blank')
+    },
+
     selectOfferLetter(event) {
       this.offer_letter = event.target.files[0]
     },
     async uploadOfferLetter(application) {
-      if (application.status != 'Selected') {
+      if (application.status != 'Offer') {
         alert('Offer Letter can only be uploaded for selected students.')
         return
       }

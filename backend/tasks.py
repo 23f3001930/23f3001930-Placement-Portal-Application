@@ -60,12 +60,11 @@ def send_monthly_report():
 def send_daily_reminder():
     tomorrow = (datetime.now() + timedelta(days=1)).date()
     drives = Drive.query.all()
+    students = User.query.filter_by(role='student', blacklist=False).all()
     for drive in drives:
         if drive.deadline.date() == tomorrow:
-            applications = Application.query.filter_by( drive_id=drive.id ).all()
-            for application in applications:
-                user = User.query.get(application.user_id)
-                send_email( user.email, "Placement Drive Reminder", f"Dear {user.username}, the deadline for {drive.job_title} is tomorrow."  )
+            for student in students:
+                send_email( student.email, "Placement Drive Reminder", f"Dear {student.username}, the deadline for {drive.job_title} is tomorrow."  )
     return "Daily reminders sent"  
 
 @celery_app.task

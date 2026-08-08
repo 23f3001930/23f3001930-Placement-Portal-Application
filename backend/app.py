@@ -580,9 +580,9 @@ def application_history():
             'package': application.drive.package,
             'location': application.drive.location,
             'status': application.status,
-            'interview_datetime': application.interview_datetime.strftime('%d-%m-%Y %H:%M') if application.interview_datetime else '-',
-            'meeting_link': application.meeting_link if application.meeting_link else '-',
-            'feedback': application.feedback if application.feedback else '-',
+            'interview_datetime': application.interview_datetime,
+            'meeting_link': application.meeting_link,
+            'feedback': application.feedback ,
             'offer_letter': application.offer_letter
         })
     return jsonify(data), 200

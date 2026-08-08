@@ -3,13 +3,13 @@
 
 <div>
 <div @click="$router.push('/admin')">
-    Admin View
+    Admin 
 </div>
 </div>
 
 <div>
 <div @click="$router.push('/company')">   <!--router pushing to user-->
-    Company View
+    Company 
 </div>
 </div>
 
@@ -17,7 +17,7 @@
 
 <div>
 <div @click="$router.push('/Student')">   <!--router pushing to user-->
-    Student View
+    Student 
 </div>
 </div>
 
